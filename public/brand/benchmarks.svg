@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Sintera Benchmarks">
+  <defs><linearGradient id="flow" x1="20" y1="20" x2="106" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#5C7CFA"/><stop offset="1" stop-color="#32D6C8"/></linearGradient></defs>
+  <rect width="128" height="128" rx="32" fill="#0B1020"/>
+  <circle cx="64" cy="64" r="46" fill="none" stroke="#5C7CFA" stroke-width="3" opacity=".5"/><circle cx="64" cy="64" r="32" fill="none" stroke="#5C7CFA" stroke-width="3" opacity=".8"/>
+  <path d="M91 30C81 19 64 16 49 21 34 26 27 36 30 47c3 12 16 16 32 19 16 3 28 7 29 18 1 13-13 23-31 24-17 1-31-5-40-17" fill="none" stroke="url(#flow)" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="89" cy="38" r="5" fill="#F7F4EE"/>
+</svg>
