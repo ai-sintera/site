@@ -11,14 +11,16 @@
 - [ ] Install the pinned Spec Kit CLI as a development tool using `uv tool install specify-cli` or the repository bootstrap equivalent.
 - [ ] Record the selected Spec Kit version and agent integration in the repository bootstrap documentation.
 - [ ] Run `specify init . --integration <agent>` and commit the generated `.specify/` project artifacts.
-- [ ] Create `docs/constitution.md` for site content, accessibility, privacy, release, and asset rules.
+- [ ] Run `/speckit-constitution` and create `.specify/memory/constitution.md` for site content, accessibility, privacy, release, and asset rules.
+- [ ] Add project-local Spec Kit template overrides under `.specify/templates/overrides/` for site content, accessibility, asset, and deployment requirements.
+- [ ] Define the boundary and installation contract for the shared `sintera-sdd` preset and extension.
 - [ ] Create the complete feature directory under `specs/001-site/`.
 - [ ] Add `spec.md`, `research.md`, `data-model.md`, `architecture.yaml`, `plan.md`, `tasks.md`, `evidence.md`, `contracts/`, `checklists/`, and `decisions/`.
 - [ ] Define the site information architecture and content ownership.
 - [ ] Declare `src/`, `public/brand/`, deployment configuration, and generated output in `architecture.yaml`.
 - [ ] Add a validation command that fails when required SDD artifacts or brand assets are missing.
 
-**Acceptance:** a clean checkout contains the required SDD artifacts, the architecture manifest validates, and the site scope is reviewable before implementation begins.
+**Acceptance:** a clean checkout contains the required SDD artifacts, `.specify/memory/constitution.md`, the project-local template overrides, and the shared extension configuration boundary. The architecture manifest validates, and the site scope is reviewable before implementation begins.
 
 ## T001 — Scaffold the Astro site
 
