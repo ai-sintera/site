@@ -8,6 +8,9 @@
 
 ## T000 — Initialize the site repository with the Sintera Spec-Driven workflow
 
+- [ ] Install the pinned Spec Kit CLI as a development tool using `uv tool install specify-cli` or the repository bootstrap equivalent.
+- [ ] Record the selected Spec Kit version and agent integration in the repository bootstrap documentation.
+- [ ] Run `specify init . --integration <agent>` and commit the generated `.specify/` project artifacts.
 - [ ] Create `docs/constitution.md` for site content, accessibility, privacy, release, and asset rules.
 - [ ] Create the complete feature directory under `specs/001-site/`.
 - [ ] Add `spec.md`, `research.md`, `data-model.md`, `architecture.yaml`, `plan.md`, `tasks.md`, `evidence.md`, `contracts/`, `checklists/`, and `decisions/`.
