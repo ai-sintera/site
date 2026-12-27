@@ -146,10 +146,16 @@ avoided. T002-T030 checks remain unrun until their components exist.
 
 ## T001 publication and external CI
 
-- Existing branch/PR lookup before publication: **not-run**.
-- Branch push and pull request: **not-run**.
-- Required external CI: **not configured before T002**. The T000 repository had no Actions
-  workflows; a T001 PR with no reported checks must not be summarized as CI success.
+- Existing branch/PR lookup before publication: **passed** — GitHub returned `[]`; no duplicate PR
+  existed for `feat/t001-scaffold-astro-site`.
+- `git push -u origin feat/t001-scaffold-astro-site`: **passed** — the candidate branch was
+  published to `ai-sintera/site`.
+- `gh pr create --base chore/t000-spec-driven-workflow ...`: **passed** —
+  [PR #12](https://github.com/ai-sintera/site/pull/12) is open and non-draft, with merge state
+  `CLEAN`. It is stacked on open T000 PR #11 so the displayed diff contains only T001 work.
+- `gh pr checks 12`: **no checks reported** (exit 1). `statusCheckRollup` is empty and the GitHub
+  Actions API reports `total_count: 0`. CI is therefore **not configured**, not pending and not
+  passed. T002 owns project CI. No merge or deployment was performed.
 
 ## Deferred quality and release gates
 

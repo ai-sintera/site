@@ -70,7 +70,8 @@ verification. Only checked items have been executed.
   The shell has no third-party font/script/analytics request. No production route accessibility
   claim is made until T010/T020/T030 route checks finish. **Result:** Passed locally through clean
   `npm ci`, build, static-output, SDD, dependency, and desktop/320-pixel browser checks; see
-  `evidence.md`. External PR CI is tracked separately and remains a T002 implementation gate.
+  `evidence.md`. External [PR #12](https://github.com/ai-sintera/site/pull/12) CI is tracked
+  separately and remains a T002 implementation gate.
 
 ### T002 — Add pull request CI
 
