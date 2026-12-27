@@ -25,8 +25,9 @@ The artifact must belong to that same run and have a valid GitHub SHA-256 digest
 head, closed PR, ambiguous PR list, missing/expired/duplicate artifact, wrong revision, or digest error
 fails closed. No older run is searched for a replacement artifact.
 
-GitHub activates `workflow_run` only after the workflow exists on the default branch. Before merge, use
-an explicit `workflow_dispatch` against a real green CI run to exercise the identical implementation:
+GitHub activates and registers `workflow_run`/`workflow_dispatch` for this new workflow only after the
+workflow exists on the default branch. Once registered, an explicit dispatch against a real green CI run
+exercises the identical implementation:
 
 ```bash
 gh workflow run 'Preview deployment' --repo ai-sintera/site --ref main \
@@ -35,9 +36,11 @@ gh workflow run 'Preview deployment' --repo ai-sintera/site --ref main \
   -f pull_request_number=<matching-pr-number>
 ```
 
-For pre-merge validation, replace `--ref main` with the reviewed candidate branch. The dispatch inputs
-are validated against the CI run; they do not select an arbitrary branch, artifact, or URL. A manual
-pre-merge dispatch is not evidence that the automatic trigger has already activated.
+For pre-merge validation, direct dispatch of the new filename returns 404 because it is not yet
+registered. T003 acceptance therefore used a disposable registered-path harness containing the exact
+`preview.yml` content; the harness is not part of the candidate and is recorded in `evidence.md`. The
+dispatch inputs are validated against the CI run; they do not select an arbitrary branch, artifact, or
+URL. A manual pre-merge harness is not evidence that the automatic trigger has already activated.
 
 ## Jobs and credentials
 
@@ -83,7 +86,8 @@ The preview and metadata are public; do not put confidential content in a PR art
 
 Success updates a single comment containing the HTTPS link, PR head/build revisions, artifact digest,
 and retention. The same information appears in the Step Summary and the completed `Preview deployment`
-check. The check's details link opens the preview; its summary links the workflow run.
+check. The check summary contains both the preview and workflow links; GitHub may keep its own Actions
+run as the check's details URL.
 
 Resolution, download, validation, publication, HTTP verification, and reporting errors fail their jobs.
 The always-evaluated reporter completes the PR check as failure/cancelled and updates the marker comment

@@ -199,6 +199,7 @@ evidence remain explicitly mapped in `spec.md` and `tasks.md`.
   previews and those older than 30 days since latest preparation. One-day handoff artifact retention is
   independent of hosted preview expiry. Failures remain visible and cleanup can be retried.
 - **Activation limitation**: GitHub requires a `workflow_run` file on the default branch before automatic
-  triggering. A real pre-merge manual dispatch is valid live-provider evidence but is not recorded as an
-  observed automatic trigger. This constraint must disappear only after the reviewed workflow reaches
-  `main`; no merge is authorized by T003 itself.
+  triggering and does not register a new dispatch filename from a feature branch. A real pre-merge
+  registered-path harness containing the exact workflow is valid hosted-provider evidence but is not
+  recorded as an observed automatic trigger or direct dispatch of the new filename. This constraint
+  disappears only after the reviewed workflow reaches `main`; no merge is authorized by T003 itself.

@@ -2,7 +2,7 @@
 
 **Feature Branch**: `feat/t003-preview-deployment`
 **Created**: 2026-12-27
-**Status**: T000, T001, and T002 implemented; T003 preview delivery in progress
+**Status**: T000-T003 implemented; reviewed public pages, documentation, and production release proposed
 **Input**: T003 and the site MVP scope in the original `specs/001-site/tasks.md`
 
 ## Problem

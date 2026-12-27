@@ -2,7 +2,7 @@
 
 **Feature:** `001-site`
 **Source of process:** Sintera Spec-Driven workflow and this repository's Spec Kit 1.5.1 setup
-**Status:** T000-T002 complete; T003 in progress; remaining tasks proposed
+**Status:** T000-T003 complete; remaining tasks proposed
 **Requirements:** [`spec.md`](spec.md) | **Design:** [`plan.md`](plan.md)
 
 Task IDs T000-T030 are stable roadmap identifiers, not sequential Spec Kit task numbers.
@@ -110,19 +110,19 @@ verification. Only checked items have been executed.
 
 ### T003 — Add preview deployment
 
-- [ ] Create `.github/workflows/preview.yml` and record the preview-only GitHub Pages `gh-pages`
+- [x] Create `.github/workflows/preview.yml` and record the preview-only GitHub Pages `gh-pages`
       provider and trust boundary in ADR-003.
-- [ ] Resolve exactly one successful same-run T002 `site-dist-<build SHA>` artifact; reject failed CI,
+- [x] Resolve exactly one successful same-run T002 `site-dist-<build SHA>` artifact; reject failed CI,
       missing/expired/duplicate artifacts, ambiguous PRs, stale heads, and unsafe artifact files.
-- [ ] Prepare isolated `/site/previews/pr-<N>/` output with tested HTML/CSS URL adaptation and public
+- [x] Prepare isolated `/site/previews/pr-<N>/` output with tested HTML/CSS URL adaptation and public
       revision/artifact/expiry metadata; deploy it to temporary HTTPS hosting after required checks.
-- [ ] Add the clean preview URL to a marker-based PR comment, `Preview deployment` PR check, and Step
+- [x] Add the clean preview URL to a marker-based PR comment, `Preview deployment` PR check, and Step
       Summary; make every preparation, publication, verification, and reporting failure visible.
-- [ ] Keep provider secrets and production credentials absent; confine content write to `gh-pages`
+- [x] Keep provider secrets and production credentials absent; confine content write to `gh-pages`
       publish/cleanup jobs, preserve the `main` ruleset, and deny any production publishing path.
-- [ ] Document and implement idempotent close cleanup, daily closed/30-day expiry cleanup, manual retry,
+- [x] Document and implement idempotent close cleanup, daily closed/30-day expiry cleanup, manual retry,
       one-day handoff artifact retention, failure behavior, and preview-only rollback.
-- [ ] Add Node and Python negative fixtures plus actionlint coverage and record local, clean-export,
+- [x] Add Node and Python negative fixtures plus actionlint coverage and record local, clean-export,
       real-provider, PR-reporting, browser, isolation, and cleanup observations in `evidence.md`.
 
 - **FR/SC:** FR-007, FR-009 / SC-005
@@ -141,6 +141,11 @@ verification. Only checked items have been executed.
   Failures are visible as PR checks and cleanup is demonstrated. Unavailable CI/preview evidence leaves
   this task incomplete. Pre-merge manual dispatch is not misreported as an automatically triggered
   `workflow_run`; default-branch activation is documented as a post-merge platform requirement.
+  **Result:** Implementation PR [#15](https://github.com/ai-sintera/site/pull/15) passed its initial
+  three required checks; hosted runs [52169802706](https://github.com/ai-sintera/site/actions/runs/52169802706)
+  and [52170137572](https://github.com/ai-sintera/site/actions/runs/52170137572) verified deployment,
+  PR reporting, HTTPS metadata, and cleanup. The live desktop/320-pixel suite passed 8/8. The temporary
+  registered-path harness and final evidence-commit checks are detailed in `evidence.md`.
 
 ### T004 — Add production deployment
 

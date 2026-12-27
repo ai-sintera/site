@@ -140,9 +140,10 @@ current credential-free preview boundary.
 uses trusted source from its own ref and never checks out or executes the PR head. It accepts only a
 `pull_request` run with overall success and exactly one open PR/head, then requires exactly one unexpired
 `site-dist-<40-character build SHA>` artifact from that run. Missing, stale, duplicate, or mismatched
-identity fails closed. Because GitHub only activates `workflow_run` from the default branch, pre-merge
-acceptance uses `workflow_dispatch` with the real CI run ID and PR number; this limitation is recorded
-rather than represented as an automatic pre-merge trigger.
+identity fails closed. Because GitHub only activates and registers the new workflow from the default
+branch, pre-merge acceptance uses a disposable registered-path dispatch harness containing the exact
+`preview.yml`, with the real CI run ID and PR number. Direct dispatch of the unregistered filename and
+automatic `workflow_run` activation are not represented as successful pre-merge observations.
 
 The resolve job has only Actions read and check write access. Preparation has only content/Actions read
 access: it downloads the selected artifact with digest mismatch set to error, reruns static validation,
@@ -230,7 +231,8 @@ Although original numeric IDs do not express chronological order exactly, depend
   `preview.yml`; verify immutable Actions, job-level permissions, no `pull_request_target`/provider
   secrets, same-run artifact selection, safe base rewriting, symlink rejection, deterministic metadata,
   all dependency-result report combinations, and idempotent close/expiry cleanup.
-- **T003 live preview**: use the T003 PR's green CI run for an explicitly identified manual dispatch;
+- **T003 live preview**: use the T003 PR's green CI run for an explicitly identified registered-path
+  dispatch harness containing the exact preview workflow;
   verify the PR check, comment and Step Summary, poll the exact HTTPS URL and metadata, exercise all
   assets/fragments in Chromium at desktop and 320 pixels, inspect requests for unexpected third parties,
   and compare the deployed provenance with the artifact API. Re-run dispatch after a no-change candidate
@@ -260,8 +262,8 @@ or silently weakens FR-012. Static artifacts expire after seven days and are nev
 by themselves. Generated `dist/` remains ignored and uncommitted. The shared extension remains disabled.
 
 T003 enables only the preview Pages source and workflows. Automatic post-CI deployment becomes active
-when the reviewed workflow reaches `main`; before then, manual dispatch exercises the exact same jobs
-without claiming automatic activation. Preview rollback can remove the PR directory, disable the Pages
+when the reviewed workflow reaches `main`; before then, a disposable registered-path harness exercises
+the exact same jobs without claiming automatic activation or direct registration of the new filename. Preview rollback can remove the PR directory, disable the Pages
 source, or revert `preview.yml` without changing the required CI check or any production target. T004
 must not reinterpret the preview site as production.
 
@@ -275,7 +277,7 @@ must not reinterpret the preview site as production.
 | An old or foreign artifact is deployed | Resolve exactly one same-run revision-labelled artifact, use digest-error download, and recheck PR head immediately before publish |
 | Root-relative assets escape the PR subdirectory | Rewrite and unit-test HTML/CSS references, validate before transformation, and smoke-test the real HTTPS preview |
 | Closed or abandoned previews accumulate | Close-triggered idempotent cleanup plus daily closed/30-day expiry sweep, with manual retry and visible failure |
-| `workflow_run` is inactive before merge | Use a real manual dispatch for pre-merge evidence and state the activation limitation; do not claim an automatic trigger was observed |
+| `workflow_run` is inactive before merge | Use a real registered-path dispatch harness for pre-merge evidence, identify it in evidence, and do not claim automatic activation or direct dispatch of the unregistered filename |
 | Shared extension may introduce executable hooks | It remains external/uninstalled until source, version, integrity, compatibility, and trust review |
 | Required context and workflow drift apart | Regression tests fix the aggregate name and dependencies; live ruleset readback is mandatory evidence |
 | Artifact is mistaken for a deployed or differently tested revision | Upload only after all site steps succeed, name it with `github.sha`, record PR head/build revision, and bind preview deployment to that exact run/artifact |
