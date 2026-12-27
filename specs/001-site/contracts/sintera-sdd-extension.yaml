@@ -1,0 +1,47 @@
+schemaVersion: 1
+id: sintera-sdd
+kind: combined-preset-and-extension
+status: external
+enabled: false
+source: null
+version: null
+integrity: null
+specKitCompatibility: null
+installation:
+  commandTemplate: "specify extension add --from <reviewed-https-source> --version <exact-version>"
+  required:
+    - reviewed immutable HTTPS source or reviewed local package path
+    - exact extension version
+    - SHA-256 integrity for downloaded package
+    - supported Spec Kit version range including 1.5.1
+    - reviewed manifest, commands, templates, hooks, and license
+    - explicit non-interactive trust approval for external executable content
+  registry: .specify/extensions.yml
+  packageDirectory: .specify/extensions/sintera-sdd/
+  updateContract: contracts/sintera-sdd-extension.yaml
+  bootstrapDocumentation: docs/bootstrap.md
+  rules:
+    - Do not register or execute the extension while status is external.
+    - Record source, exact version, integrity, and compatibility in this contract before installation.
+    - Set status to installed and enabled to true only after a successful reviewed installation.
+    - Commit project configuration and reviewed extension sources; never commit catalog caches,
+      registry caches, credentials, local trust state, or local-config.yml.
+    - Keep the baseline SDD validator functional when the extension is disabled or removed.
+    - Update bootstrap documentation, architecture manifest, tests, and evidence in the same change.
+presetBoundary:
+  ownership: reusable cross-repository templates and methodology
+  excludes:
+    - site-specific routes, owners, asset inventories, deployment providers, or credentials
+    - lifecycle commands and executable hooks, which belong to the extension package
+  precedence: project-local overrides must remain reviewable and explicitly prioritized
+extensionBoundary:
+  ownership: reusable validation commands, scripts, and lifecycle hooks
+  prohibited:
+    - production credentials in preview hooks
+    - silent acceptance when validation is missing, unavailable, or failed
+    - network execution or package installation without recorded trust and integrity
+rollback:
+  - Disable the extension and its hooks with the pinned Spec Kit CLI.
+  - Restore the prior exact source/version/integrity record or remove the extension cleanly.
+  - Re-run template resolution, SDD validation, and unit tests.
+  - Confirm that project-local overrides still provide the baseline site requirements.

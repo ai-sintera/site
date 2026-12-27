@@ -1,114 +1,215 @@
 # Sintera Site MVP Tasks
 
 **Feature:** `001-site`
+**Source of process:** Sintera Spec-Driven workflow and this repository's Spec Kit 1.5.1 setup
+**Status:** T000 complete; remaining tasks proposed
+**Requirements:** [`spec.md`](spec.md) | **Design:** [`plan.md`](plan.md)
 
-**Source of process:** the Sintera Spec-Driven workflow in the architecture repository
+Task IDs T000-T030 are stable roadmap identifiers, not sequential Spec Kit task numbers.
+Each task lists requirement traceability, inputs, paths, dependencies, owner role, and acceptance
+verification. Only checked items have been executed.
 
-**Status:** proposed
+## Phase 1: SDD Setup — User Story 1 (P1)
 
-## T000 — Initialize the site repository with the Sintera Spec-Driven workflow
+### T000 — Initialize the site repository with the Sintera Spec-Driven workflow
 
-- [ ] Install the pinned Spec Kit CLI as a development tool using `uv tool install specify-cli` or the repository bootstrap equivalent.
-- [ ] Record the selected Spec Kit version and agent integration in the repository bootstrap documentation.
-- [ ] Run `specify init . --integration <agent>` and commit the generated `.specify/` project artifacts.
-- [ ] Run `/speckit-constitution` and create `.specify/memory/constitution.md` for site content, accessibility, privacy, release, and asset rules.
-- [ ] Add project-local Spec Kit template overrides under `.specify/templates/overrides/` for site content, accessibility, asset, and deployment requirements.
-- [ ] Define the boundary and installation contract for the shared `sintera-sdd` preset and extension.
-- [ ] Create the complete feature directory under `specs/001-site/`.
-- [ ] Add `spec.md`, `research.md`, `data-model.md`, `architecture.yaml`, `plan.md`, `tasks.md`, `evidence.md`, `contracts/`, `checklists/`, and `decisions/`.
-- [ ] Define the site information architecture and content ownership.
-- [ ] Declare `src/`, `public/brand/`, deployment configuration, and generated output in `architecture.yaml`.
-- [ ] Add a validation command that fails when required SDD artifacts or brand assets are missing.
+- [x] Install the pinned `specify-cli==1.5.1` development tool with `uv`.
+- [x] Record the selected Spec Kit version and Claude integration in `docs/bootstrap.md` and
+  generated `.specify/init-options.json` / `.specify/integration.json`.
+- [x] Run `specify init . --integration claude --script sh` equivalent and add generated
+  `.specify/` project artifacts and `.claude/skills/`.
+- [x] Apply the `/speckit-constitution` workflow and create `.specify/memory/constitution.md`
+  for site content, accessibility, privacy, release, and asset rules.
+- [x] Add `.specify/templates/overrides/` for site content, accessibility, asset, and deployment
+  requirements.
+- [x] Define the shared `sintera-sdd` preset/extension boundary in `.specify/extensions.yml`
+  and `contracts/sintera-sdd-extension.yaml`; keep it external until source/version review.
+- [x] Create the complete feature directory under `specs/001-site/`.
+- [x] Add `spec.md`, `research.md`, `data-model.md`, `architecture.yaml`, `plan.md`, `tasks.md`,
+  `evidence.md`, `contracts/`, `checklists/`, and `decisions/`; add `quickstart.md`.
+- [x] Define the site information architecture and content ownership in `data-model.md` and
+  `architecture.yaml`.
+- [x] Declare `src/`, `public/brand/`, `deploy/`, and `dist/` in `architecture.yaml`.
+- [x] Add `./scripts/validate-sdd.sh`; fail on missing required SDD artifacts or brand assets,
+  schema-invalid architecture, malformed assets, inventory drift, or false extension installation.
 
-**Acceptance:** a clean checkout contains the required SDD artifacts, `.specify/memory/constitution.md`, the project-local template overrides, and the shared extension configuration boundary. The architecture manifest validates, and the site scope is reviewable before implementation begins.
+- **FR/SC:** FR-001, FR-002, FR-003, FR-004, FR-005 / SC-001, SC-002, SC-003
+- **Inputs:** Original roadmap tasks, Sintera SDD, tracked brand guide and assets
+- **Paths:** `.specify/`, `.claude/skills/`, `docs/bootstrap.md`, `scripts/`, `tests/`,
+  `specs/001-site/`, `.gitignore`, `README.md`
+- **Depends on:** None
+- **Owner:** Site maintainer; verifier records evidence
+- **Verification:** `./scripts/validate-sdd.sh`; 9-test `unittest` suite; resolution of all four
+  template overrides; clean Git archive validation; T000 artifact review
+- **Acceptance:** A clean checkout contains the required SDD artifacts, constitution, overrides,
+  and external extension boundary. The architecture manifest validates and site scope is
+  reviewable before implementation. **Result:** Passed locally; see `evidence.md` for commands
+  and candidate SHA. External PR CI is tracked separately below.
 
-## T001 — Scaffold the Astro site
+## Phase 2: Site Foundation — User Story 2 (P2)
 
-- [ ] Add the Astro and TypeScript project configuration.
-- [ ] Add the base layout, navigation, responsive shell, and content collections.
-- [ ] Add the Sintera brand assets from `public/brand/`.
-- [ ] Add favicon, Open Graph defaults, and font loading.
+### T001 — Scaffold the Astro site
 
-**Depends on:** T000
+- [ ] Add Astro and TypeScript configuration with exact dependency lockfile.
+- [ ] Add base layout, semantic navigation, skip link, responsive shell, and content collections
+  implementing `contracts/site-content.schema.json`.
+- [ ] Use canonical Sintera assets from `public/brand/`; update the required inventory for additions.
+- [ ] Add favicon, Open Graph defaults, and reviewed font loading without unapproved tracking.
+- [ ] Add build, internal-link, and asset smoke checks for the static output.
 
-**Acceptance:** `npm run build` produces a static site with no broken assets.
+- **FR/SC:** FR-005, FR-006, FR-007, FR-008 / SC-004, SC-007
+- **Inputs:** T000 manifest, content contract, brand guide
+- **Paths:** `package.json`, lockfile, `astro.config.*`, `tsconfig.json`, `src/`, `public/`,
+  `scripts/`, `tests/`
+- **Depends on:** T000
+- **Owner:** Site implementer; accessibility review by site maintainer
+- **Verification:** Clean locked `npm ci`; `npm run build`; internal link/asset checks; manual
+  shell keyboard and 320-pixel smoke review
+- **Acceptance:** `npm run build` produces a static `dist/` with no broken assets. No production
+  accessibility claim is made until T010/T030 route checks finish.
 
-## T002 — Add pull request CI
+### T002 — Add pull request CI
 
-- [ ] Create `.github/workflows/ci.yml`.
-- [ ] Install dependencies with a locked package file.
-- [ ] Run formatting and lint checks.
-- [ ] Run TypeScript checks.
-- [ ] Run the production site build.
-- [ ] Check internal links and required brand assets.
-- [ ] Upload the generated site as a workflow artifact.
+- [ ] Create `.github/workflows/ci.yml` with least-privilege permissions.
+- [ ] Install dependencies from the locked package file.
+- [ ] Run formatting, lint, TypeScript, production build, internal links, and required assets.
+- [ ] Run `./scripts/validate-sdd.sh` and validator tests with the pinned bootstrap.
+- [ ] Upload the generated static site as a workflow artifact tied to the candidate SHA.
+- [ ] Require the workflow for pull-request merge using repository branch protection.
 
-**Depends on:** T001
+- **FR/SC:** FR-004, FR-006, FR-008, FR-009, FR-010 / SC-001, SC-002, SC-004
+- **Inputs:** T001 locked build and validation commands
+- **Paths:** `.github/workflows/ci.yml`, repository branch protection, `evidence.md`
+- **Depends on:** T001
+- **Owner:** Release maintainer
+- **Verification:** Open a test PR; confirm every required job runs, fails on an intentionally
+  broken fixture, and uploads an artifact only for the tested revision
+- **Acceptance:** A pull request cannot merge when lint, types, build, links, required assets,
+  or SDD validation fail. Branch-protection result must be linked in evidence.
 
-**Acceptance:** a pull request cannot merge when lint, type checks, build, links, or required assets fail.
+## Phase 3: Safe Delivery — User Story 4 (P4)
 
-## T003 — Add preview deployment
+### T003 — Add preview deployment
 
-- [ ] Create `.github/workflows/preview.yml`.
-- [ ] Deploy every pull request to a temporary preview URL.
-- [ ] Add the preview URL to the pull request summary.
-- [ ] Keep production credentials unavailable to preview builds.
+- [ ] Create `.github/workflows/preview.yml` and select the preview provider through an ADR.
+- [ ] Deploy every pull request to a temporary HTTPS preview after required checks.
+- [ ] Add the preview URL to the pull request summary without sensitive query data.
+- [ ] Keep production credentials unavailable and production publish permission denied.
+- [ ] Document preview expiry, cleanup, and failure behavior.
 
-**Depends on:** T002
+- **FR/SC:** FR-007, FR-009 / SC-005
+- **Inputs:** T002 artifact, static deployment contract, provider ADR
+- **Paths:** `.github/workflows/preview.yml`, `deploy/`, `specs/001-site/decisions/`, `evidence.md`
+- **Depends on:** T002
+- **Owner:** Release maintainer; security review required
+- **Verification:** Test PR receives a working URL; inspect environment and token permissions;
+  attempt production access only through non-destructive permission inspection, not deployment
+- **Acceptance:** Every test PR has a working preview and preview builds cannot publish production.
+  Unavailable CI/preview evidence leaves this task incomplete.
 
-**Acceptance:** every pull request has a working preview URL and preview builds cannot publish to production.
+### T004 — Add production deployment
 
-## T004 — Add production deployment
+- [ ] Create `.github/workflows/deploy.yml` for `main` and select the provider through an ADR.
+- [ ] Configure protected production environment and least-privilege credentials.
+- [ ] Require the full green CI result for the same immutable commit.
+- [ ] Publish source commit SHA, artifact hash, and deployment timestamp without secrets.
+- [ ] Document and execute rollback to the previous successful immutable deployment.
 
-- [ ] Create `.github/workflows/deploy.yml` for the `main` branch.
-- [ ] Configure the production deployment target.
-- [ ] Add deployment environment protection.
-- [ ] Run the full CI workflow before deployment.
-- [ ] Publish deployment metadata and the source commit SHA.
-- [ ] Document rollback to the previous successful deployment.
+- **FR/SC:** FR-007, FR-010 / SC-006
+- **Inputs:** T003 preview boundary, static deployment contract, provider ADR
+- **Paths:** `.github/workflows/deploy.yml`, `deploy/`, `docs/release.md`,
+  `specs/001-site/decisions/`, `evidence.md`
+- **Depends on:** T003
+- **Owner:** Release maintainer; independent release verifier
+- **Verification:** Failed/non-main deployment refusal, green-main deployment, metadata comparison,
+  and rollback drill with public smoke checks
+- **Acceptance:** Only a green `main` build deploys and the previous deployment can be restored.
+  No merge or live deployment is performed by this task without its own explicit authorization.
 
-**Depends on:** T003
+## Phase 4: Public Content — User Story 2 (P2)
 
-**Acceptance:** only a green `main` build can deploy, and the previous deployment can be restored.
+### T010 — Build the public pages
 
-## T010 — Build the public pages
+- [ ] Create landing, product, architecture, evaluation, and security pages from reviewed sources.
+- [ ] Mark proposed upstream capabilities as proposed; do not present them as shipped.
+- [ ] Implement route-level semantic content, keyboard behavior, alt text, reduced motion, and
+  responsive layouts.
+- [ ] Add route, internal-link, accessibility, and viewport checks.
 
-- [ ] Create the landing page.
-- [ ] Create the product page.
-- [ ] Create the architecture page.
-- [ ] Create the evaluation page.
-- [ ] Create the security page.
+- **FR/SC:** FR-005, FR-006, FR-007, FR-008 / SC-004, SC-007
+- **Inputs:** T001 shell, `data-model.md` route inventory, canonical upstream documents
+- **Paths:** `src/pages/`, `src/content/pages/`, `src/components/`, `public/brand/`, `tests/`
+- **Depends on:** T001
+- **Owner:** Site implementer with product/architecture/evaluation/security content owners
+- **Verification:** Build and inspect every route at desktop and 320-pixel widths; automated
+  accessibility plus manual keyboard, focus, headings, contrast, and alternative-text review
+- **Acceptance:** The core product story is understandable from the landing page and every core
+  page works on desktop and mobile with no release-blocking accessibility defect.
 
-**Depends on:** T001
+## Phase 5: Documentation — User Story 3 (P3)
 
-**Acceptance:** the core product story is understandable from the landing page and each page works on desktop and mobile.
+### T020 — Publish documentation
 
-## T020 — Publish documentation
+- [ ] Publish architecture, roadmap, and SDD documentation with source revisions.
+- [ ] Add a verified local MVP quickstart and SkillOpt integration guide.
+- [ ] Add contribution, security, and repository-map guides.
+- [ ] Add `/docs/` navigation and link each route to its canonical source and owning role.
+- [ ] Verify quickstart commands and all internal/outbound documentation links.
 
-- [ ] Publish architecture, roadmap, and SDD documentation.
-- [ ] Add a local MVP quickstart.
-- [ ] Add the SkillOpt integration guide.
-- [ ] Add contribution and security guides.
-- [ ] Add a repository map.
+- **FR/SC:** FR-005, FR-006, FR-007, FR-008, FR-011 / SC-004, SC-007
+- **Inputs:** T010 navigation, data model, upstream source documents and verified runtime commands
+- **Paths:** `src/pages/docs/`, `src/content/docs/`, `docs/`, `tests/`, `evidence.md`
+- **Depends on:** T010
+- **Owner:** Site maintainer with each documentation domain owner
+- **Verification:** Documentation inventory coverage, source/revision review, quickstart execution,
+  link checks, and route-level accessibility/mobile checks
+- **Acceptance:** All eight guides and the index are reachable, source-owned, and reproducible;
+  proposed behavior remains labelled.
 
-**Depends on:** T010
+## Phase 6: Release Quality — Cross-Cutting
 
-## T030 — Add release quality
+### T030 — Add release quality
 
-- [ ] Configure the custom domain.
-- [ ] Configure the documentation path or docs subdomain.
-- [ ] Add SEO metadata and social cards.
-- [ ] Run accessibility checks.
-- [ ] Validate mobile layouts.
-- [ ] Add privacy-preserving analytics only after the privacy policy is published.
+- [ ] Configure the custom domain and documentation path or docs subdomain.
+- [ ] Add SEO metadata, canonical URLs, and social cards from approved assets.
+- [ ] Run final automated and manual accessibility and mobile-layout checks on all routes.
+- [ ] Publish a privacy policy and review any third-party request.
+- [ ] Add privacy-preserving analytics only after the privacy policy is published; otherwise keep
+  analytics disabled and record that decision.
 
-**Depends on:** T004, T020
+- **FR/SC:** FR-006, FR-007, FR-008, FR-010 / SC-004, SC-006, SC-007
+- **Inputs:** T004 deployment, T020 routes, brand guide, privacy review
+- **Paths:** `deploy/`, `src/`, `public/`, `docs/`, `tests/`, `evidence.md`
+- **Depends on:** T004, T020
+- **Owner:** Site and release maintainers; security/privacy reviewer
+- **Verification:** Production domain and metadata inspection, full route accessibility/mobile
+  matrix, third-party request inventory, privacy policy check, and analytics-disabled proof if
+  the policy gate is not satisfied
+- **Acceptance:** All SC-004 and SC-007 checks pass; analytics is either policy-gated and minimal
+  or absent. Release and rollback evidence remains linked to the deployed SHA.
+
+## Dependencies and Execution Order
+
+- T000 blocks all work.
+- T001 blocks T002 and T010; T002 blocks T003; T003 blocks T004.
+- T010 blocks T020; T004 and T020 block T030.
+- T010 may proceed in parallel with T002-T004 after T001 when different paths are owned.
+- No unchecked task inherits a pass from T000 validation.
 
 ## MVP exit criteria
 
-- [ ] The landing page explains the product in one screen.
-- [ ] Architecture, roadmap, SDD, and quickstart are published.
-- [ ] GitHub avatars use the PNG assets from `public/brand/png/`.
-- [ ] Every pull request receives a preview deployment.
-- [ ] Only a green `main` build can deploy to production.
-- [ ] Production rollback is documented and tested.
+- [ ] The landing page explains the product in one screen (T010 / SC-004).
+- [ ] Architecture, roadmap, SDD, and quickstart are published (T020 / SC-007).
+- [ ] GitHub avatars use PNG assets from `public/brand/png/` (T001/T030 / FR-008).
+- [ ] Every pull request receives a preview deployment (T003 / SC-005).
+- [ ] Only a green `main` build can deploy to production (T004 / SC-006).
+- [ ] Production rollback is documented and tested (T004 / SC-006).
+
+## T000 completion gate
+
+- [x] SC-001 positive validation and clean-checkout procedure are defined.
+- [x] SC-002 negative fixtures cover artifact, asset, manifest, and extension failures.
+- [x] SC-003 traceability and artifact review are available in `evidence.md`.
+- [x] External PR CI applicability reviewed: [PR #11](https://github.com/ai-sintera/site/pull/11)
+  reports no checks and the repository has zero Actions workflows before T002; this is explicitly
+  **CI not configured**, not a successful CI result.

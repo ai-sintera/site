@@ -1,0 +1,46 @@
+schemaVersion: 1
+id: static-deployment
+artifact:
+  inputRevision: full 40-character Git commit SHA
+  directory: dist/
+  format: static files
+  requiredMetadata:
+    - sourceRevision
+    - artifactSha256
+    - builtAtUtc
+  forbiddenMetadata:
+    - credentials
+    - tokens
+    - private repository content
+    - personal information
+checks:
+  requiredBeforePublish:
+    - locked dependency installation
+    - formatting and lint
+    - TypeScript checks
+    - production build
+    - internal link validation
+    - required brand asset and SDD validation
+  revisionRule: every result must identify the same immutable sourceRevision
+preview:
+  trigger: pull_request
+  url: unique temporary HTTPS URL recorded in the pull request summary
+  productionCredentials: false
+  productionPublishPermission: false
+  failure: unavailable preview or unproven isolation blocks T003 acceptance
+production:
+  trigger: successful main workflow after environment approval
+  branch: main
+  greenBuildRequired: true
+  environmentProtection: required
+  provider: selected and recorded by ADR in T004
+  failure: failed checks, wrong branch, missing metadata, or unavailable evidence refuse deployment
+rollback:
+  target: previous successful immutable production artifact
+  procedure: deploy the prior artifact with its recorded sourceRevision and artifactSha256
+  verification: compare deployed metadata and run public smoke and internal-link checks
+  prohibition: do not rewrite source history or rebuild an unreviewed revision during rollback
+compatibility:
+  contractVersion: v1
+  rule: adding optional fields is backward compatible; changing safety defaults requires a new
+    major contract and ADR

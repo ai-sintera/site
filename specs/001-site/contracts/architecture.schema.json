@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ai-sintera/site/specs/001-site/contracts/architecture.schema.json",
+  "title": "Sintera site architecture manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "feature",
+    "modules",
+    "contracts",
+    "requirements",
+    "informationArchitecture",
+    "brand",
+    "deployment",
+    "validation"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "feature": { "const": "001-site" },
+    "requirements": {
+      "type": "array",
+      "minItems": 11,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^FR-0(0[1-9]|1[01])$" }
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 8,
+      "items": { "$ref": "#/$defs/module" },
+      "allOf": [
+        { "contains": { "type": "object", "properties": { "path": { "const": "src/" } }, "required": ["path"] } },
+        { "contains": { "type": "object", "properties": { "path": { "const": "public/brand/" } }, "required": ["path"] } },
+        { "contains": { "type": "object", "properties": { "path": { "const": "deploy/" } }, "required": ["path"] } },
+        { "contains": { "type": "object", "properties": { "path": { "const": "dist/" } }, "required": ["path"] } }
+      ]
+    },
+    "contracts": {
+      "type": "array",
+      "minItems": 4,
+      "items": { "$ref": "#/$defs/contract" }
+    },
+    "informationArchitecture": {
+      "type": "array",
+      "minItems": 14,
+      "items": { "$ref": "#/$defs/route" }
+    },
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["directory", "requiredAssets", "svgSourceOfTruth", "avatarWidth", "avatarHeight"],
+      "properties": {
+        "directory": { "const": "public/brand/" },
+        "requiredAssets": {
+          "type": "array",
+          "minItems": 14,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/brandPath" }
+        },
+        "svgSourceOfTruth": { "const": true },
+        "avatarWidth": { "const": 1024 },
+        "avatarHeight": { "const": 1024 }
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["configPath", "artifactPath", "staticOnly", "preview", "production"],
+      "properties": {
+        "configPath": { "const": "deploy/" },
+        "artifactPath": { "const": "dist/" },
+        "staticOnly": { "const": true },
+        "preview": { "$ref": "#/$defs/preview" },
+        "production": { "$ref": "#/$defs/production" }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "config"],
+      "properties": {
+        "command": { "const": "./scripts/validate-sdd.sh" },
+        "config": { "const": ".specify/validation.yml" }
+      }
+    }
+  },
+  "$defs": {
+    "repoPath": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+/$"
+    },
+    "filePath": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "brandPath": {
+      "type": "string",
+      "pattern": "^public/brand/(?:[a-z0-9-]+\\.svg|png/[a-z0-9-]+\\.png)$"
+    },
+    "requirementList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^FR-0(0[1-9]|1[01])$" }
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "status", "purpose", "owner", "mayImport", "requirements"],
+      "properties": {
+        "path": { "$ref": "#/$defs/repoPath" },
+        "status": { "enum": ["existing", "planned", "generated"] },
+        "purpose": { "type": "string", "minLength": 1 },
+        "owner": { "type": "string", "minLength": 1 },
+        "mayImport": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/repoPath" }
+        },
+        "requirements": { "$ref": "#/$defs/requirementList" }
+      }
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "status", "path", "requirements"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+\\.v1$" },
+        "kind": { "enum": ["json-schema", "yaml", "directory"] },
+        "status": { "enum": ["existing", "planned"] },
+        "path": { "$ref": "#/$defs/filePath" },
+        "requirements": { "$ref": "#/$defs/requirementList" }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "title", "source", "owner", "status", "requirements"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^/(?:[a-z0-9-]+/)*$" },
+        "title": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 },
+        "owner": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["planned", "published"] },
+        "requirements": { "$ref": "#/$defs/requirementList" }
+      }
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["productionCredentials", "productionPublish", "urlPerPullRequest"],
+      "properties": {
+        "productionCredentials": { "const": false },
+        "productionPublish": { "const": false },
+        "urlPerPullRequest": { "const": true }
+      }
+    },
+    "production": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["branch", "greenBuildRequired", "sourceShaMetadata", "rollback"],
+      "properties": {
+        "branch": { "const": "main" },
+        "greenBuildRequired": { "const": true },
+        "sourceShaMetadata": { "const": true },
+        "rollback": { "const": "previous-successful-artifact" }
+      }
+    }
+  }
+}
