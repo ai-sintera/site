@@ -2,7 +2,7 @@
 
 **Feature Branch**: `ci/t002-pull-request`
 **Created**: 2026-12-27
-**Status**: T000 and T001 implemented; T002 pull request CI in progress
+**Status**: T000, T001, and T002 implemented; reviewed public pages and documentation proposed
 **Input**: T000 and the site MVP scope in the original `specs/001-site/tasks.md`
 
 ## Problem

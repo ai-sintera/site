@@ -2,7 +2,7 @@
 
 **Feature:** `001-site`
 **Source of process:** Sintera Spec-Driven workflow and this repository's Spec Kit 1.5.1 setup
-**Status:** T000 and T001 complete; remaining tasks proposed
+**Status:** T000, T001, and T002 complete; remaining tasks proposed
 **Requirements:** [`spec.md`](spec.md) | **Design:** [`plan.md`](plan.md)
 
 Task IDs T000-T030 are stable roadmap identifiers, not sequential Spec Kit task numbers.
@@ -75,16 +75,16 @@ verification. Only checked items have been executed.
 
 ### T002 — Add pull request CI
 
-- [ ] Create `.github/workflows/ci.yml` with least-privilege permissions and immutable Action pins.
-- [ ] Install Node 24.24.0, npm 11.21.3, and dependencies from `package-lock.json` with `npm ci`.
-- [ ] Run formatting, lint, TypeScript, Node/static-output negative fixtures, production build,
+- [x] Create `.github/workflows/ci.yml` with least-privilege permissions and immutable Action pins.
+- [x] Install Node 24.24.0, npm 11.21.3, and dependencies from `package-lock.json` with `npm ci`.
+- [x] Run formatting, lint, TypeScript, Node/static-output negative fixtures, production build,
       internal links, required assets, and Playwright desktop/320-pixel shell checks.
-- [ ] Run `./scripts/validate-sdd.sh` and all Python validator/workflow tests with pinned uv/Python.
-- [ ] Publish per-job failure summaries and upload `dist/` only after success as
+- [x] Run `./scripts/validate-sdd.sh` and all Python validator/workflow tests with pinned uv/Python.
+- [x] Publish per-job failure summaries and upload `dist/` only after success as
       `site-dist-<tested-build-SHA>` with a seven-day retention and artifact URL.
-- [ ] Exercise all 16 aggregate dependency-result combinations and require `Required PR checks` in
+- [x] Exercise all 16 aggregate dependency-result combinations and require `Required PR checks` in
       the active `main` ruleset with strict up-to-date checking.
-- [ ] Record the actual PR run, artifact provenance, merge-rule readback, and unexecuted deployment
+- [x] Record the actual PR run, artifact provenance, merge-rule readback, and unexecuted deployment
       gates in `evidence.md`.
 
 - **FR/SC:** FR-004, FR-006, FR-008, FR-012 / SC-001, SC-002, SC-004, SC-008
@@ -102,7 +102,9 @@ verification. Only checked items have been executed.
 - **Acceptance:** A pull request cannot merge when lint, types, build, links, required assets,
   browser-shell checks, or SDD validation fail. The final PR head has green required checks and a
   downloadable artifact tied to its tested build SHA. Branch-protection evidence is linked in
-  `evidence.md`. No preview or production deployment is part of T002.
+  `evidence.md`. No preview or production deployment is part of T002. **Result:** Passed locally and in
+  [PR #13](https://github.com/ai-sintera/site/pull/13); negative draft
+  [PR #14](https://github.com/ai-sintera/site/pull/14) proved the merge block and was closed unmerged.
 
 ## Phase 3: Safe Delivery — User Story 4 (P4)
 

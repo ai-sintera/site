@@ -39,7 +39,7 @@ the agreed scope.
 | Accurate, owned content | PASS | PASS for T001 | Draft collections retain source/role/revision metadata; T010/T020 routes remain planned |
 | Accessible by default | PASS for design | PASS for T001 shell | Landmarks, a11y lint, keyboard/reduced-motion/browser checks, screenshots, and contrast measurements |
 | Privacy before measurement | PASS | PASS for T001 | No analytics, embeds, remote assets, or Astro telemetry in npm entry points |
-| Reproducible, gated releases | PASS for design | PASS for T002 design | Exact runtime/Action pins, locked installs, fail-closed required check, and same-run revision-labelled artifacts |
+| Reproducible, gated releases | PASS for design | PASS for T002 | Exact runtime/Action pins, locked installs, fail-closed required check, and same-run revision-labelled artifacts |
 | Canonical, traceable assets | PASS | PASS for T001 | 19 required SVG/PNG assets, documented ownership/alt text, and canonical `png/social-card.png` provenance |
 
 No violation or complexity exception is required. Deployment and reviewed public-route gates are

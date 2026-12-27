@@ -6,8 +6,8 @@
 
 This file records executed checks and observed results only. The exact candidate SHA is supplied by
 Git and the pull request; embedding a self-referential SHA in the same commit is intentionally
-avoided. T002 local checks are recorded below; its remote PR/artifact/ruleset evidence remains pending
-until execution. T003-T030 checks remain unrun until their components exist.
+avoided. T002 local and external results are recorded below. T003-T030 checks remain unrun until
+their components exist.
 
 ## T000 bootstrap and Spec Kit baseline
 
@@ -193,8 +193,38 @@ until execution. T003-T030 checks remain unrun until their components exist.
   Python, and 8 browser tests, produced the same static summary, validated 24 artifacts and 19 assets,
   reported zero vulnerabilities, retained a clean Spec Kit integration, and passed actionlint through
   a read-only mount.
-- **Remote verification**: **pending** at this local checkpoint. No remote pipeline, artifact, merge
-  block, or active ruleset result is claimed yet.
+## T002 remote pull request, artifact, and enforcement
+
+- **Implementation PR**: [#13](https://github.com/ai-sintera/site/pull/13). The initial candidate
+  `63df70485c7cf19ced7f2769263aaea2faad2e4e` passed all three checks in
+  [run 52164644356](https://github.com/ai-sintera/site/actions/runs/52164644356). Every setup, lock,
+  format, lint, type, fixture, build, static, Chromium, browser, artifact, and summary step succeeded.
+- **Initial artifact inspection**: artifact `17997238073`, named for actual merge build revision
+  `1c75218e95df2d1eabd57bf1d3b87d0e1d2d945e`, was downloaded into a new empty directory. The static
+  validator passed, `diff -qr` found no difference from the local build, and `index.html` SHA-256 was
+  `743638484af0db688fd17e9a91dbae1493e8329dbb04864045718457ece5321a`. Checkout logs identify PR head
+  `63df704` and the same tested merge revision in the artifact name.
+- **Strict-main update**: merging `origin/main` into the feature branch produced implementation head
+  `c529c71360d15e08fea78bb574d701334ae1c86b` without a content diff.
+  [Run 52164984746](https://github.com/ai-sintera/site/actions/runs/52164984746) passed all three
+  checks and uploaded artifact `17998875282` as
+  `site-dist-9f9fed1996803f4ac6a35023790379a4ee621247`. That artifact also downloaded cleanly, passed
+  static validation, matched the local build byte-for-byte, and retained the same index hash.
+- **Merge enforcement**: the existing [`main` ruleset](https://github.com/ai-sintera/site/rules/30558235)
+  is `active` with required context `Required PR checks`, `strict_required_status_checks_policy: true`,
+  and `do_not_enforce_on_create: false`. API readback confirmed preservation of deletion,
+  non-fast-forward, and existing bypass rules. PR #13 reported `BLOCKED` while checks were pending and
+  `CLEAN` after the complete green result.
+- **Intentional negative fixture**: isolated draft [PR #14](https://github.com/ai-sintera/site/pull/14),
+  commit `9b41eaaab6329a741e4e91615152df10dc0b742b`, contained one explicitly failing Node test and
+  was never intended for merge. In [run 52165237269](https://github.com/ai-sintera/site/actions/runs/52165237269),
+  SDD passed, the site job failed at the injected test, build/browser/artifact steps were skipped, the
+  site summary step still ran, and `Required PR checks` failed with `Site quality and build: failure`.
+  GitHub reported `mergeStateStatus: BLOCKED`, and the run artifact API returned `total_count: 0`.
+  PR #14 was closed unmerged; its fixture is absent from the implementation branch.
+- **Scope**: No preview, production deployment, provider credential, or production publish permission
+  was added or used. Subsequent Markdown-only evidence/task updates remain subject to the same required
+  workflow and are reported separately in the delivery summary rather than assumed successful.
 
 ## T002 defects found and corrected locally
 
@@ -212,8 +242,6 @@ until execution. T003-T030 checks remain unrun until their components exist.
 
 ## Deferred quality and release gates
 
-- T002 remote pull-request checks, immutable artifact upload, and active merge-rule evidence:
-  **not-run at the local checkpoint**; local workflow tests and site gates above have passed.
 - T010/T020 reviewed public/docs pages and route-level accessibility/mobile matrices: **not-run**.
 - T003 preview availability and production credential/permission isolation: **not-run**.
 - T004 green-main deployment and rollback drill: **not-run**.
@@ -225,14 +253,14 @@ until execution. T003-T030 checks remain unrun until their components exist.
 - T001 is a branded technical shell, not the reviewed public landing page or documentation set.
 - Canonical and `og:url` tags are omitted until T030 supplies a production origin. The current
   Open Graph image uses `/brand/png/social-card.png` as a root-relative default.
-- The local host needed a temporary extracted Chromium runtime. T002 CI must provision standard
-  Playwright system dependencies rather than assume these machine-local paths.
+- The local host needed a temporary extracted Chromium runtime; hosted T002 CI independently installed
+  its own standard Ubuntu dependencies and passed the browser suite without those local paths.
 - Deployment providers and credentials remain unselected and unused. The shared `sintera-sdd`
   package remains external and uninstalled.
 - No repository GitHub Actions workflow exists before T002; absence of checks is not a pass.
 
 ## Reviewer decision
 
-- **Verdict**: pending independent PR review
+- **Verdict**: T002 implementation acceptance checks passed; independent PR review remains pending
 - **Reviewer**: pending
 - **Timestamp**: pending
