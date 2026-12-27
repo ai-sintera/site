@@ -31,7 +31,7 @@ npm run check:site
 ```
 
 Expected results: Prettier and ESLint pass; `astro check` reports no errors, warnings, or hints;
-19 Node unit tests pass; Astro builds one static page; the output validator accepts all internal
+31 Node unit tests pass; Astro builds one static page; the output validator accepts all internal
 links, fragments, HTML/CSS assets, required shell landmarks, favicon, and Open Graph defaults.
 
 Review dependency security without applying automatic breaking fixes:
@@ -113,7 +113,7 @@ uv run --no-project \
 ```
 
 Expected: `SDD validation passed` for 24 required artifacts and 19 brand assets, followed by all
-27 Python tests passing. The validator checks the manifest, required paths, extension state, SVG
+35 Python tests passing. The validator checks the manifest, required paths, extension state, SVG
 syntax, and PNG signatures/dimensions. Workflow tests cover immutable Action pins, locked commands,
 artifact provenance, summaries, and all 16 aggregate-result combinations. Tests use temporary
 repository copies and never modify the checkout.
@@ -122,7 +122,32 @@ repository copies and never modify the checkout.
 
 The exact job gates, artifact naming, summaries, branch-rule inspection, and rollback procedure are in
 [`docs/ci.md`](../../docs/ci.md). The required GitHub context is `Required PR checks`; local success is
-not a substitute for the remote result.
+not a substitute for the remote result. The same workflow also runs for a reviewed push to `main`, which
+is the only source accepted by T004 production deployment.
+
+## Verify production deployment logic without credentials
+
+Run the complete Node and Python suites and lint all workflow files:
+
+```bash
+npm test
+uv run --no-project \
+  --with 'PyYAML==6.0.5' \
+  --with 'jsonschema==4.26.0' \
+  python3 -m unittest discover -s tests -v
+actionlint .github/workflows/ci.yml .github/workflows/preview.yml .github/workflows/deploy.yml
+```
+
+The T004 fixtures use temporary static artifacts and mocked provider responses. They require no
+Cloudflare account or production secret and never perform a deployment. Expected failures include
+wrong-event/non-main/stale CI, missing required jobs or artifacts, unsafe files, incorrect provenance,
+invalid rollback targets, and non-success provider states. A valid rollback fixture restores the
+immediate previous successful production deployment; repeating an already-canonical target is a no-op.
+
+Provider setup, protected-environment readback, authorized live release, public HTTPS checks, and the
+real rollback drill are documented in [`docs/release.md`](../../docs/release.md). They are not implied
+by these local checks. Without the configured production environment and separate live authorization,
+record them as **not-run**.
 
 ## Verify a clean exported checkout
 
@@ -143,10 +168,12 @@ The Python unit-test command above can also run inside the export. Generated `di
 
 ## Review scope
 
-1. Read `spec.md` for FR-001–FR-011 and SC-001–SC-007.
-2. Read `data-model.md` for canonical routes, ownership, and draft/published state.
+1. Read `spec.md` for FR-001–FR-012 and SC-001–SC-008.
+2. Read `data-model.md` for canonical routes, ownership, draft/published state, and release provenance.
 3. Read `architecture.yaml` and `contracts/` for machine boundaries.
-4. Read `tasks.md`: T001 covers the foundation only; T010/T020 public routes remain planned.
+4. Read `tasks.md`: T001 covers the foundation, T002/T003 cover CI/previews, and T004 covers production;
+   T010/T020 public routes remain planned.
 5. Read `evidence.md` for executed and unrun checks.
-6. No production origin is selected in T001. Canonical and `og:url` tags are therefore omitted;
-   the default social image uses a root-relative path until T030 configures the production origin.
+6. No production origin was selected in T001. ADR-004 now selects Cloudflare Pages for T004, while
+   canonical and `og:url` tags remain deferred until T030 configures the production origin. The default
+   social image uses a root-relative path.

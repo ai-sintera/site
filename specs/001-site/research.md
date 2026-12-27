@@ -99,7 +99,7 @@
 | jsonschema 4.26.0 | Exact version executed through `uv` | Invalid manifest fails with schema path |
 | Astro / Node | Exact T001 versions pinned in `package-lock.json` | A failed locked install, build, or shell gate blocks acceptance |
 | Preview provider | Unselected | T003 remains unverified; no production permission is inferred |
-| Production provider | Unselected | T004 remains unverified and must record an ADR |
+| Production provider | Cloudflare Pages selected by ADR-004; account/project and protected credentials not configured | T004 local gates can run; live deployment and rollback remain blocked until separately authorized |
 | `sintera-sdd` | External, no reviewed source/version | Must remain uninstalled; bootstrap never executes its hooks |
 
 Success is measured by SC-001 through SC-003 for T000. Later success metrics and their required
@@ -203,3 +203,45 @@ evidence remain explicitly mapped in `spec.md` and `tasks.md`.
   registered-path harness containing the exact workflow is valid hosted-provider evidence but is not
   recorded as an observed automatic trigger or direct dispatch of the new filename. This constraint
   disappears only after the reviewed workflow reaches `main`; no merge is authorized by T003 itself.
+
+## R-012: T004 independent Cloudflare Pages production and idempotent rollback
+
+- **Decision**: Select Cloudflare Pages Direct Upload for root-hosted static production, independently of
+  the T003 `gh-pages` preview host. Extend the exact T002 CI workflow to `main` pushes and consume only a
+  successful same-run artifact for the current `main` head through a protected follow-on workflow. Record
+  the provider and trust boundary in ADR-004.
+- **Provider evidence**: Cloudflare documents `wrangler pages deploy <directory> --project-name=<name>`
+  for already-built static assets, an Account → Cloudflare Pages → Edit token, `--branch`, `--commit-hash`,
+  `--commit-message`, and `--commit-dirty` metadata. Its project API exposes the top-level
+  `production_branch` (available without Git-specific `source.config`) and `canonical_deployment` as the
+  current production deployment; the deployment list exposes production/stage success and creation times;
+  the rollback endpoint restores a previous successful production deployment. Official rollback policy
+  excludes previews and deleted deployments and retains the latest 100 plus current production even when
+  older than 30 days. Sources are linked in ADR-004.
+- **Pinned source addition**: `cloudflare/wrangler-action` v4.1.3, commit
+  `953926a2e2182532811c01a25e53647d93bf07c0`, dual MIT/Apache-2.0. Pin Wrangler 4.177.0 exactly in
+  `package-lock.json`; its npm integrity is
+  `sha512-VsIQ3DouDuQjOP2QoZJXFp4oSKqC0qT35qURLRTXcxlWQFx15ct70J+KyUCDxh1+oP8HeyKteG1qTH6o1fCpGA==`.
+  The Action uses the existing locked installation when its exact requested version matches. Existing
+  checkout, setup-node, upload-artifact, and download-artifact pins remain unchanged.
+- **Credential boundary**: Only publish and rollback jobs reference `production`; its required reviewer
+  and `main`-only custom deployment branch policy guard environment secrets. Account ID and API token are
+  environment secrets; project name and clean HTTPS production URL are non-secret environment variables.
+  The Action receives no GitHub token and therefore needs no `deployments: write` permission.
+- **Artifact and timestamp design**: Preparation is read-only and creates a validated byte-for-byte
+  handoff plus deterministic tree hash. Deployment metadata is added only after environment approval and
+  the final `main` recheck so `deployedAtUtc` represents the actual publication attempt. Provider history,
+  not an expiring CI artifact, supplies rollback input.
+- **Rollback design**: Deployment summaries record the previous canonical deployment ID. Rollback requires
+  that ID, validates it as the immediate earlier successful production deployment, and treats an
+  already-canonical target as a verified no-op. This prevents a retry after an uncertain timeout from
+  rolling back an additional version. Cloudflare list order is not assumed; creation timestamps are
+  sorted locally and ambiguous ties fail closed.
+- **Alternatives considered**: Reusing GitHub Pages would violate the T003 preview-only boundary and
+  replace the repository's single Pages source. Netlify and Vercel remain viable but have no configured
+  account and no stronger fit for the documented explicit rollback target. Rebuilding during deployment
+  or rollback is prohibited because it breaks immutable provenance.
+- **Verification limitation**: No Cloudflare account/project/token is present and T004 does not authorize
+  merge or live production deployment. Hosted negative resolver checks and local provider fixtures are
+  not live release evidence. Two authorized green-main releases, public metadata checks, and a repeated
+  real rollback remain required for SC-006.

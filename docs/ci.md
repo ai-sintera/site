@@ -1,8 +1,10 @@
 # Pull request CI
 
 `.github/workflows/ci.yml` runs for opened, synchronized, reopened, and ready-for-review pull
-requests. A new head cancels the superseded run for that pull request. CI uses no deployment or
-provider credentials and does not deploy a preview or production site.
+requests and for pushes to `main`. A new head cancels the superseded run for that pull request or the
+older run for the same branch. CI uses no deployment or provider credentials and does not deploy a
+preview or production site. The main-push result is the only automatic input accepted by T004; its
+`github.sha` must still equal the current protected `main` head when deployment resolves and publishes.
 
 ## Required result
 
@@ -25,7 +27,9 @@ non-fast-forward, deletion, and bypass settings are not implicitly changed by ro
 
 ## Summaries and static artifact
 
-Each job writes its revision and gate outcomes to the GitHub Step Summary. The aggregate summary names
+Each job writes its source revision and gate outcomes to the GitHub Step Summary. For a pull request the
+source is the PR head; for a main push it is `github.sha`. The tested build revision remains the exact
+checked-out `github.sha` in both cases. The aggregate summary names
 any non-success dependency and links the workflow run. Existing Node and Python negative fixtures
 intentionally corrupt temporary routes, fragments, assets, manifests, and extension state; CI succeeds
 only when those violations are rejected as expected. T002 acceptance additionally uses an isolated,

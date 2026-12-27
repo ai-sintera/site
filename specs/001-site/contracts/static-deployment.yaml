@@ -34,18 +34,48 @@ preview:
   cleanupFailure: nonzero visible workflow result; retry without touching unrelated PR directories
   failure: unavailable preview or unproven isolation blocks T003 acceptance
 production:
-  trigger: successful main workflow after environment approval
+  trigger:
+    successful current-main Pull Request CI workflow_run after environment approval; explicit
+    dispatch with the same run validation; rollback requires a recorded previous deployment ID
   branch: main
   greenBuildRequired: true
-  environmentProtection: required
-  provider: selected and recorded by ADR in T004
-  failure: failed checks, wrong branch, missing metadata, or unavailable evidence refuse deployment
+  currentMainHeadRequired: true
+  requiredJobs:
+    - Site quality and build
+    - SDD validation
+    - Required PR checks
+  environmentProtection: required reviewer and main-only custom deployment branch policy
+  provider: Cloudflare Pages Direct Upload selected by ADR-004
+  artifactRule: exactly one unexpired same-run site-dist-<main SHA> with a valid SHA-256 digest
+  publicMetadata: release.json conforming to production-release.schema.json
+  credentialBoundary:
+    production-only scoped Cloudflare token/account ID; absent from CI preview resolve
+    and preparation
+  verification:
+    provider production stage and commit metadata, canonical deployment, exact public
+    release.json, and desktop/320-pixel public browser checks
+  failure:
+    failed checks, stale or wrong branch, missing approval or configuration, missing metadata,
+    provider mismatch, or unavailable evidence refuse deployment
 rollback:
-  target: previous successful immutable production artifact
-  procedure: deploy the prior artifact with its recorded sourceRevision and artifactSha256
-  verification: compare deployed metadata and run public smoke and internal-link checks
-  prohibition: do not rewrite source history or rebuild an unreviewed revision during rollback
+  target: explicitly recorded immediate previous successful immutable production deployment ID
+  procedure:
+    validate target eligibility and immutable public metadata, invoke the provider rollback
+    endpoint, then compare canonical deployment and public metadata; never rebuild source
+  idempotence:
+    an already-canonical requested target is a verified no-op and must not select an older
+    deployment on retry
+  ambiguity:
+    missing predecessors, equal predecessor timestamps, deleted or non-production targets fail
+    closed without mutation
+  verification:
+    compare deployed sourceRevision artifactSha256 artifactTreeSha256 builtAtUtc and
+    deployedAtUtc, then run public smoke and browser checks
+  prohibition:
+    do not rewrite source history, use an arbitrary older artifact, or rebuild an unreviewed
+    revision during rollback
 compatibility:
   contractVersion: v1
-  rule: adding optional fields is backward compatible; changing safety defaults requires a new
+  rule:
+    adding optional fields is backward compatible; changing safety defaults requires a new
     major contract and ADR

@@ -3,12 +3,14 @@ name: Pull Request CI
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: site-pull-request-ci-${{ github.event.pull_request.number }}
+  group: site-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -88,7 +90,7 @@ jobs:
         id: summary
         if: ${{ always() }}
         env:
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           BUILD_REVISION: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           INSTALL_RESULT: ${{ steps.install.outcome }}
@@ -106,7 +108,7 @@ jobs:
           set -euo pipefail
           {
             printf '## Site quality and build\n\n'
-            printf -- '- Pull request head: %s\n' "$PR_HEAD"
+            printf -- '- Source revision (PR head or main push): %s\n' "$PR_HEAD"
             printf -- '- Tested build revision: %s\n' "$BUILD_REVISION"
             printf -- '- Workflow run: %s\n\n' "$RUN_URL"
             printf '| Gate | Result |\n| --- | --- |\n'
@@ -164,7 +166,7 @@ jobs:
         id: summary
         if: ${{ always() }}
         env:
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           BUILD_REVISION: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           VALIDATE_RESULT: ${{ steps.validate.outcome }}
@@ -173,7 +175,7 @@ jobs:
           set -euo pipefail
           {
             printf '## SDD validation\n\n'
-            printf -- '- Pull request head: %s\n' "$PR_HEAD"
+            printf -- '- Source revision (PR head or main push): %s\n' "$PR_HEAD"
             printf -- '- Tested build revision: %s\n' "$BUILD_REVISION"
             printf -- '- Workflow run: %s\n\n' "$RUN_URL"
             printf -- '- SDD/brand validation: %s\n' "$VALIDATE_RESULT"
@@ -191,14 +193,14 @@ jobs:
         env:
           SITE_RESULT: ${{ needs.site.result }}
           SDD_RESULT: ${{ needs.sdd.result }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           BUILD_REVISION: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
           {
             printf '## Required PR checks\n\n'
-            printf -- '- Pull request head: %s\n' "$PR_HEAD"
+            printf -- '- Source revision (PR head or main push): %s\n' "$PR_HEAD"
             printf -- '- Tested build revision: %s\n' "$BUILD_REVISION"
             printf -- '- Workflow run: %s\n' "$RUN_URL"
             printf -- '- Site quality and build: %s\n' "$SITE_RESULT"

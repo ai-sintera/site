@@ -43,11 +43,14 @@ class PullRequestWorkflowTests(unittest.TestCase):
             {"opened", "synchronize", "reopened", "ready_for_review"},
             set(triggers["pull_request"]["types"]),
         )
+        self.assertEqual(["main"], triggers["push"]["branches"])
         self.assertEqual({"contents": "read"}, self.workflow["permissions"])
         self.assertNotIn("pull_request_target", self.workflow_text)
         self.assertNotIn("${{ secrets.", self.workflow_text)
         self.assertTrue(self.workflow["concurrency"]["cancel-in-progress"])
         self.assertIn("github.event.pull_request.number", self.workflow["concurrency"]["group"])
+        self.assertIn("github.event_name", self.workflow["concurrency"]["group"])
+        self.assertIn("github.ref_name", self.workflow["concurrency"]["group"])
 
         for job in ("site", "sdd"):
             self.assertEqual("ubuntu-24.04", self.jobs[job]["runs-on"])
@@ -126,7 +129,10 @@ class PullRequestWorkflowTests(unittest.TestCase):
             self.assertIn("GITHUB_STEP_SUMMARY", summary["run"])
             self.assertIn("PR_HEAD", summary["run"])
             self.assertIn("BUILD_REVISION", summary["run"])
-            self.assertEqual("${{ github.event.pull_request.head.sha }}", summary["env"]["PR_HEAD"])
+            self.assertEqual(
+                "${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}",
+                summary["env"]["PR_HEAD"],
+            )
             self.assertEqual("${{ github.sha }}", summary["env"]["BUILD_REVISION"])
 
         site_summary = self.step_with_id("site", "summary")
@@ -148,6 +154,10 @@ class PullRequestWorkflowTests(unittest.TestCase):
         self.assertEqual("Required PR checks", aggregate["name"])
         self.assertEqual({"site", "sdd"}, set(aggregate["needs"]))
         self.assertEqual("always()", aggregate["if"])
+        self.assertEqual(
+            "${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}",
+            aggregate["steps"][0]["env"]["PR_HEAD"],
+        )
         script = aggregate["steps"][0]["run"]
 
         with tempfile.TemporaryDirectory() as directory:
@@ -190,6 +200,7 @@ class PullRequestWorkflowTests(unittest.TestCase):
             "npm run test:shell",
             "./scripts/validate-sdd.sh",
             "provider credentials",
+            "pushes to `main`",
         ):
             self.assertIn(required, documentation)
 
