@@ -1,0 +1,59 @@
+schemaVersion: 1
+featureDirectory: specs/001-site
+requiredArtifacts:
+  - specs/001-site/spec.md
+  - specs/001-site/research.md
+  - specs/001-site/data-model.md
+  - specs/001-site/architecture.yaml
+  - specs/001-site/plan.md
+  - specs/001-site/tasks.md
+  - specs/001-site/evidence.md
+  - specs/001-site/quickstart.md
+  - specs/001-site/contracts/README.md
+  - specs/001-site/contracts/architecture.schema.json
+  - specs/001-site/contracts/site-content.schema.json
+  - specs/001-site/contracts/sintera-sdd-extension.yaml
+  - specs/001-site/contracts/static-deployment.yaml
+  - specs/001-site/checklists/requirements.md
+  - specs/001-site/checklists/accessibility.md
+  - specs/001-site/checklists/security-release.md
+  - specs/001-site/decisions/ADR-001.md
+  - .specify/memory/constitution.md
+  - .specify/templates/overrides/spec-template.md
+  - .specify/templates/overrides/plan-template.md
+  - .specify/templates/overrides/tasks-template.md
+  - .specify/templates/overrides/checklist-template.md
+  - .specify/extensions.yml
+  - docs/bootstrap.md
+requiredDirectories:
+  - specs/001-site/contracts
+  - specs/001-site/checklists
+  - specs/001-site/decisions
+  - .specify/templates/overrides
+requiredBrandAssets:
+  - public/brand/core.svg
+  - public/brand/runtime.svg
+  - public/brand/site.svg
+  - public/brand/benchmarks.svg
+  - public/brand/examples.svg
+  - public/brand/infrastructure.svg
+  - public/brand/integrations.svg
+  - public/brand/png/organization.png
+  - public/brand/png/product.png
+  - public/brand/png/site.png
+  - public/brand/png/benchmarks.png
+  - public/brand/png/integrations.png
+  - public/brand/png/examples.png
+  - public/brand/png/infrastructure.png
+architecture:
+  manifest: specs/001-site/architecture.yaml
+  schema: specs/001-site/contracts/architecture.schema.json
+  requiredPaths:
+    - src/
+    - public/brand/
+    - deploy/
+    - dist/
+sharedExtension:
+  id: sintera-sdd
+  contract: specs/001-site/contracts/sintera-sdd-extension.yaml
+  registry: .specify/extensions.yml

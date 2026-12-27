@@ -1,0 +1,6 @@
+# Spec Kit registry. sintera-sdd is intentionally not installed in T000.
+# Installation contract: specs/001-site/contracts/sintera-sdd-extension.yaml
+installed: []
+settings:
+  auto_execute_hooks: true
+hooks: {}

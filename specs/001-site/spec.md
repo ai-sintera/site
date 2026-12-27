@@ -1,0 +1,237 @@
+# Feature Specification: Sintera Public Site MVP
+
+**Feature Branch**: `chore/t000-spec-driven-workflow`
+**Created**: 2026-12-27
+**Status**: T000 implemented; site implementation proposed
+**Input**: T000 and the site MVP scope in the original `specs/001-site/tasks.md`
+
+## Problem
+
+Sintera needs one public surface for its product story, architecture, evaluation, security,
+and contributor documentation. Maintainers also need a reproducible Spec-Driven Development
+baseline so content, assets, accessibility, privacy, previews, and releases are reviewable
+before site implementation begins.
+
+## Goals
+
+- Make the site scope and information architecture reviewable from versioned artifacts.
+- Reproduce the pinned Spec Kit and Claude integration from a clean checkout.
+- Validate required SDD artifacts, architecture boundaries, and canonical brand assets.
+- Publish an accurate, accessible static site and its core documentation in later tasks.
+- Give every pull request an isolated preview and every production release an auditable
+  green-build gate and rollback path in later tasks.
+
+## Non-goals
+
+- T000 does not scaffold Astro, create public pages, add CI, or deploy a site.
+- The MVP does not include accounts, a runtime API, a documentation search service, a blog,
+  advertising, or user-generated content.
+- T000 does not install or claim a released `sintera-sdd` preset or extension; it defines the
+  external dependency and installation contract.
+- The MVP does not enable analytics before a privacy policy is published.
+- Production hosting selection and credentials are deferred to T004; preview hosting selection
+  is deferred to T003.
+
+## User Scenarios & Testing
+
+### User Story 1 - Review and reproduce the SDD baseline (Priority: P1)
+
+A maintainer clones the site repository, follows the bootstrap guide, reviews the complete
+feature artifacts, and runs one validation command. The maintainer can identify the required
+content, ownership, asset, accessibility, privacy, and deployment rules before implementation.
+
+**Why this priority**: All subsequent site work depends on a reproducible and reviewable scope.
+
+**Independent Test**: Run the documented validator and its negative-path unit tests in a clean
+checkout; inspect the manifest, constitution, overrides, extension boundary, and site plan.
+
+**Acceptance Scenarios**:
+
+1. **Given** a clean checkout and documented prerequisites, **When** the maintainer runs the
+   validation command, **Then** all required artifacts, schemas, and brand assets are accepted.
+2. **Given** a required artifact or brand asset is removed, **When** validation runs, **Then**
+   it exits nonzero and names the missing path.
+3. **Given** a malformed or schema-invalid architecture manifest, **When** validation runs,
+   **Then** it exits nonzero and identifies the manifest violation.
+4. **Given** the shared extension has no pinned source and version, **When** its configuration
+   is reviewed, **Then** it is explicitly external and absent from the installed registry.
+
+### User Story 2 - Understand and navigate Sintera (Priority: P2)
+
+A visitor opens the landing page, understands the product story, and follows navigation to
+product, architecture, evaluation, and security pages on desktop or mobile, including by
+keyboard and assistive technology.
+
+**Why this priority**: The public product story is the site's primary visitor outcome.
+
+**Independent Test**: Build and inspect only the static page shell and five public pages; test
+all navigation, internal links, keyboard operation, contrast, and 320-pixel reflow.
+
+**Acceptance Scenarios**:
+
+1. **Given** a first-time visitor, **When** the landing page loads, **Then** the primary Sintera
+   proposition and routes to the four core detail pages are visible without authentication.
+2. **Given** a keyboard user or a 320-CSS-pixel viewport, **When** every public route is used,
+   **Then** navigation and content remain operable, focused, readable, and free of page-level
+   horizontal scrolling.
+
+### User Story 3 - Use canonical project documentation (Priority: P3)
+
+A contributor follows architecture, roadmap, SDD, quickstart, SkillOpt integration,
+contribution, security, and repository-map documentation from the public site.
+
+**Why this priority**: Documentation turns visitor understanding into informed evaluation and
+contribution while keeping canonical project sources visible.
+
+**Independent Test**: Follow every documentation route and quickstart command against the
+published source revision; verify that proposed behavior is labelled and links resolve.
+
+**Acceptance Scenarios**:
+
+1. **Given** a published documentation route, **When** a contributor follows its source link,
+   **Then** the owning role and upstream source are identifiable.
+2. **Given** the local MVP quickstart, **When** its documented prerequisites are met, **Then**
+   its commands and expected outcomes are reproducible at the recorded source revision.
+
+### User Story 4 - Preview and release safely (Priority: P4)
+
+A reviewer receives a preview for each pull request. A release maintainer deploys only a green
+`main` revision and can restore the previous successful production deployment.
+
+**Why this priority**: Safe delivery protects visitors and reviewers but depends on the site
+and documentation being implemented first.
+
+**Independent Test**: Run a test pull-request preview and a test production release with no
+production credential in preview; inspect source metadata and execute the rollback procedure.
+
+**Acceptance Scenarios**:
+
+1. **Given** a pull request, **When** CI succeeds, **Then** a temporary preview URL is posted
+   and the preview job has neither production credentials nor production publish permission.
+2. **Given** a failed check or non-`main` revision, **When** production deployment is requested,
+   **Then** deployment is refused.
+3. **Given** a successful production deployment, **When** rollback is invoked, **Then** the
+   previous successful immutable artifact is restored and its source SHA is identifiable.
+
+### Edge Cases
+
+- A missing required file, unreadable YAML/JSON, unknown schema version, duplicate FR ID, or
+  absent architecture path fails validation rather than being silently skipped.
+- A required PNG with invalid signature or non-1024-square dimensions and a malformed required
+  SVG fail asset validation.
+- Missing `src/` or `deploy/` before their implementation tasks is valid because their manifest
+  status is `planned`; removing a required SDD or existing brand path is never valid.
+- Proposed upstream product behavior must be labelled and cannot be rewritten as a shipped claim.
+- Unavailable preview or hosting providers leave the deployment unchecked and block its release
+  acceptance; they do not turn a pending check into a pass.
+- Reduced-motion preferences, no-JavaScript navigation, empty documentation collections, and
+  broken internal links must not make core content unreachable.
+
+## Requirements
+
+### Functional Requirements
+
+- **FR-001**: A maintainer MUST be able to reproduce Spec Kit 1.5.1 with the Claude integration
+  and shell scripts from the bootstrap documentation in a clean checkout; a version mismatch
+  must be visible and must not be recorded as the supported baseline.
+- **FR-002**: The repository MUST contain a concrete constitution and project-local template
+  overrides for content, accessibility, assets, and deployment; Spec Kit template resolution
+  must select those overrides and report resolution failures.
+- **FR-003**: `specs/001-site/` MUST contain the complete SDD artifact set, stable FR/SC
+  identifiers, and a task graph that distinguishes completed T000 work from deferred site work.
+- **FR-004**: A documented validation command MUST validate the architecture manifest against
+  its versioned schema, required feature artifacts and directories, declared boundaries, and
+  required brand assets; every missing or invalid input MUST produce a nonzero exit.
+- **FR-005**: The feature artifacts MUST define canonical routes and content ownership for the
+  landing, product, architecture, evaluation, security, and documentation surfaces.
+- **FR-006**: Every implemented public route MUST provide responsive semantic navigation,
+  keyboard access, visible focus, appropriate alternative text, WCAG 2.2 AA contrast, and
+  readable reflow at 320 CSS pixels; an inaccessible core journey blocks release.
+- **FR-007**: The site MUST NOT enable analytics or nonessential third-party data collection
+  before a privacy policy is published; preview and build logs MUST exclude credentials and
+  private repository data.
+- **FR-008**: Public pages MUST use canonical assets under `public/brand/`; required avatars
+  MUST use the PNG exports and editable brand changes MUST retain SVG source provenance.
+- **FR-009**: Every pull request MUST receive a temporary preview after required checks, and
+  the preview MUST lack production credentials and production publishing permission.
+- **FR-010**: Production MUST deploy only a successful immutable `main` build, publish the
+  source commit as deployment metadata, and document restoration of the previous deployment.
+- **FR-011**: The site MUST publish architecture, roadmap, SDD, local quickstart, SkillOpt,
+  contribution, security, and repository-map documentation with canonical source ownership.
+
+### Content and Ownership Requirements
+
+The content inventory is normative in `data-model.md`. Product and release maintainers own
+product claims; architecture maintainers own architecture and ADR content; evaluation
+maintainers own benchmarks and evaluation claims; security maintainers own security and
+privacy content; site maintainers own presentation, navigation, metadata, and brand use.
+Every route must link or map to its canonical source. No individual is assumed from a role.
+
+### Accessibility Requirements
+
+FR-006 applies to all routes introduced by T010 and T020. Each route requires automated checks
+where supported and manual keyboard, focus, heading, alternative-text, contrast, reduced-motion,
+and mobile review. T000 verifies that these gates are present in governance and templates; it
+does not claim that unbuilt pages pass them.
+
+### Privacy and Security Requirements
+
+No analytics is part of T000. T030 must keep analytics disabled until its policy gate passes.
+T003 and T004 must use separate permissions and credentials. Deployment configuration and logs
+must not contain secret values. External requests introduced by fonts, embeds, or analytics
+require an inventory and privacy review.
+
+### Asset Requirements
+
+The required baseline is enumerated in `.specify/validation.yml` and covers the current canonical
+SVG repository marks and the 1024-square PNG avatars documented in `public/brand/png/README.md`.
+Favicon, Open Graph, wordmark, and other missing target assets in the brand guide are T001 design
+work, not silently treated as present by T000. Their implementation must update the baseline.
+
+### Deployment and Recovery Requirements
+
+T000 declares the `deploy/` and `dist/` boundaries and a provider-neutral deployment contract.
+T002-T004 implement CI, previews, and production. T004 must record the selected provider and
+test rollback before the production acceptance criterion can pass.
+
+### Key Entities
+
+- **Route**: Public path, purpose, content source, owning role, and publication state.
+- **Content Item**: Versioned source material and its public representation.
+- **Brand Asset**: Canonical path, format, source relationship, dimensions, and intended use.
+- **Architecture Module**: Declared write boundary, status, purpose, owner, and requirements.
+- **Release**: Immutable source revision, build evidence, target, metadata, and rollback link.
+- **Evidence Record**: Executed check, observed result, revision, and known limitation.
+
+## Evaluation Requirements
+
+T000 requires `./scripts/validate-sdd.sh`, its unit tests, template-resolution checks, and a
+clean-checkout archive test. Negative tests must cover a missing artifact, missing brand asset,
+invalid manifest, and invalid extension state. Later tasks add build, lint, type, link,
+accessibility, viewport, preview-isolation, deployment, and rollback evidence.
+
+## Success Criteria
+
+- **SC-001**: In a clean exported checkout, one documented validation command accepts 100% of
+  required T000 artifacts and brand assets with exit status zero.
+- **SC-002**: Four independent negative fixtures—missing SDD artifact, missing brand asset,
+  schema-invalid manifest, and falsely installed external extension—each produce a nonzero
+  validation result naming the violated boundary.
+- **SC-003**: A reviewer can trace every T000 checkbox and FR-001 through FR-005 to a repository
+  artifact and verification without relying on an undocumented local decision.
+- **SC-004**: After T010 and T020, all public and documentation routes pass their defined link,
+  keyboard, contrast, and 320-CSS-pixel reflow checks with no release-blocking defect.
+- **SC-005**: After T003, 100% of test pull requests receive a preview and none exposes a
+  production credential or production publish permission.
+- **SC-006**: After T004, a failed or non-`main` build cannot deploy, and a rollback drill
+  restores the preceding successful artifact with matching source metadata.
+- **SC-007**: After T020, 100% of routes in the content inventory have a source and owning role.
+
+## Assumptions
+
+- Git, Python 3.11 or newer, and `uv` are bootstrap prerequisites; Node and Astro dependencies
+  are introduced and locked by T001.
+- The initial product is a static public site with no server-side user data store.
+- Existing tracked files under `public/brand/` are the approved baseline for T000.
+- Deployment providers remain intentionally unselected until their dedicated tasks; this does
+  not block the provider-neutral SDD baseline.

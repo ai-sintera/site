@@ -1,0 +1,205 @@
+schemaVersion: 1
+feature: 001-site
+modules:
+  - path: .specify/
+    status: existing
+    purpose: Pinned Spec Kit configuration, governance, overrides, and validation inventory
+    owner: site maintainer
+    mayImport: []
+    requirements: [FR-001, FR-002, FR-004]
+  - path: specs/
+    status: existing
+    purpose: Versioned specifications, contracts, decisions, tasks, and evidence
+    owner: site maintainer
+    mayImport: []
+    requirements: [FR-003, FR-005]
+  - path: scripts/
+    status: existing
+    purpose: Read-only local validation entry points and test support
+    owner: site maintainer
+    mayImport: [.specify/, specs/, public/brand/]
+    requirements: [FR-004]
+  - path: src/
+    status: planned
+    purpose: Astro pages, layouts, components, styles, and content collections
+    owner: site maintainer
+    mayImport: [public/brand/, specs/]
+    requirements: [FR-005, FR-006, FR-007, FR-008, FR-011]
+  - path: public/brand/
+    status: existing
+    purpose: Canonical Sintera SVG marks, derived PNG avatars, and brand usage guidance
+    owner: brand maintainer
+    mayImport: []
+    requirements: [FR-004, FR-008]
+  - path: deploy/
+    status: planned
+    purpose: Provider-specific static preview and production deployment configuration
+    owner: release maintainer
+    mayImport: [dist/]
+    requirements: [FR-007, FR-009, FR-010]
+  - path: dist/
+    status: generated
+    purpose: Reproducible static build output excluded from version control
+    owner: release maintainer
+    mayImport: []
+    requirements: [FR-009, FR-010]
+  - path: .github/workflows/
+    status: planned
+    purpose: Pull request checks, previews, and protected production delivery
+    owner: release maintainer
+    mayImport: [scripts/, deploy/, dist/]
+    requirements: [FR-004, FR-006, FR-009, FR-010]
+contracts:
+  - id: architecture.v1
+    kind: json-schema
+    status: existing
+    path: specs/001-site/contracts/architecture.schema.json
+    requirements: [FR-003, FR-004]
+  - id: site-content.v1
+    kind: json-schema
+    status: existing
+    path: specs/001-site/contracts/site-content.schema.json
+    requirements: [FR-005, FR-006, FR-011]
+  - id: sintera-sdd-extension.v1
+    kind: yaml
+    status: existing
+    path: specs/001-site/contracts/sintera-sdd-extension.yaml
+    requirements: [FR-001, FR-002]
+  - id: static-deployment.v1
+    kind: yaml
+    status: existing
+    path: specs/001-site/contracts/static-deployment.yaml
+    requirements: [FR-009, FR-010]
+requirements:
+  - FR-001
+  - FR-002
+  - FR-003
+  - FR-004
+  - FR-005
+  - FR-006
+  - FR-007
+  - FR-008
+  - FR-009
+  - FR-010
+  - FR-011
+informationArchitecture:
+  - path: /
+    title: Sintera
+    source: src/content/pages/landing.md (planned T010)
+    owner: product maintainer
+    status: planned
+    requirements: [FR-005, FR-006, FR-007, FR-008]
+  - path: /product/
+    title: Product
+    source: src/content/pages/product.md (planned T010)
+    owner: product maintainer
+    status: planned
+    requirements: [FR-005, FR-006, FR-007, FR-008]
+  - path: /architecture/
+    title: Architecture
+    source: sintera/docs/architecture.md via reviewed site content
+    owner: architecture maintainer
+    status: planned
+    requirements: [FR-005, FR-006, FR-007, FR-008, FR-011]
+  - path: /evaluation/
+    title: Evaluation
+    source: Sintera benchmark and evaluation sources via reviewed site content
+    owner: evaluation maintainer
+    status: planned
+    requirements: [FR-005, FR-006, FR-007, FR-008, FR-011]
+  - path: /security/
+    title: Security
+    source: Sintera security architecture via reviewed site content
+    owner: security maintainer
+    status: planned
+    requirements: [FR-005, FR-006, FR-007, FR-008, FR-011]
+  - path: /docs/
+    title: Documentation index
+    source: src/content/docs/ index (planned T020)
+    owner: site maintainer
+    status: planned
+    requirements: [FR-005, FR-006, FR-007, FR-008, FR-011]
+  - path: /docs/architecture/
+    title: Architecture guide
+    source: sintera/docs/architecture.md
+    owner: architecture maintainer
+    status: planned
+    requirements: [FR-006, FR-007, FR-008, FR-011]
+  - path: /docs/roadmap/
+    title: Roadmap
+    source: sintera/docs/roadmap.md
+    owner: product maintainer
+    status: planned
+    requirements: [FR-006, FR-007, FR-008, FR-011]
+  - path: /docs/sdd/
+    title: Spec-Driven Development
+    source: sintera/docs/sdd.md
+    owner: architecture maintainer
+    status: planned
+    requirements: [FR-006, FR-007, FR-008, FR-011]
+  - path: /docs/quickstart/
+    title: Local MVP quickstart
+    source: Sintera verified quickstart source (planned T020)
+    owner: runtime maintainer
+    status: planned
+    requirements: [FR-006, FR-007, FR-008, FR-011]
+  - path: /docs/skillopt/
+    title: SkillOpt integration
+    source: Sintera SkillOpt adapter contract and guide
+    owner: integration maintainer
+    status: planned
+    requirements: [FR-006, FR-007, FR-008, FR-011]
+  - path: /docs/contributing/
+    title: Contributing
+    source: Site and Sintera contribution policy (planned T020)
+    owner: maintainer
+    status: planned
+    requirements: [FR-006, FR-007, FR-008, FR-011]
+  - path: /docs/security/
+    title: Security guide
+    source: Sintera security policy (planned T020)
+    owner: security maintainer
+    status: planned
+    requirements: [FR-006, FR-007, FR-008, FR-011]
+  - path: /docs/repository-map/
+    title: Repository map
+    source: Sintera organization repository inventory
+    owner: site maintainer
+    status: planned
+    requirements: [FR-006, FR-007, FR-008, FR-011]
+brand:
+  directory: public/brand/
+  requiredAssets:
+    - public/brand/core.svg
+    - public/brand/runtime.svg
+    - public/brand/site.svg
+    - public/brand/benchmarks.svg
+    - public/brand/examples.svg
+    - public/brand/infrastructure.svg
+    - public/brand/integrations.svg
+    - public/brand/png/organization.png
+    - public/brand/png/product.png
+    - public/brand/png/site.png
+    - public/brand/png/benchmarks.png
+    - public/brand/png/integrations.png
+    - public/brand/png/examples.png
+    - public/brand/png/infrastructure.png
+  svgSourceOfTruth: true
+  avatarWidth: 1024
+  avatarHeight: 1024
+deployment:
+  configPath: deploy/
+  artifactPath: dist/
+  staticOnly: true
+  preview:
+    productionCredentials: false
+    productionPublish: false
+    urlPerPullRequest: true
+  production:
+    branch: main
+    greenBuildRequired: true
+    sourceShaMetadata: true
+    rollback: previous-successful-artifact
+validation:
+  command: ./scripts/validate-sdd.sh
+  config: .specify/validation.yml
