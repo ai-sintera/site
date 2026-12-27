@@ -1,8 +1,8 @@
 # Feature Specification: Sintera Public Site MVP
 
-**Feature Branch**: `chore/t000-spec-driven-workflow`
+**Feature Branch**: `feat/t001-scaffold-astro-site`
 **Created**: 2026-12-27
-**Status**: T000 implemented; site implementation proposed
+**Status**: T000 and T001 implemented; reviewed public pages and documentation proposed
 **Input**: T000 and the site MVP scope in the original `specs/001-site/tasks.md`
 
 ## Problem
@@ -28,6 +28,9 @@ before site implementation begins.
   advertising, or user-generated content.
 - T000 does not install or claim a released `sintera-sdd` preset or extension; it defines the
   external dependency and installation contract.
+- T001 provides only a branded technical shell at `/`; it does not publish the reviewed landing,
+  product, architecture, evaluation, security, or documentation content owned by T010/T020.
+  Production canonical origins remain deferred to T030, while local OG image defaults ship in T001.
 - The MVP does not enable analytics before a privacy policy is published.
 - Production hosting selection and credentials are deferred to T004; preview hosting selection
   is deferred to T003.
@@ -171,8 +174,9 @@ Every route must link or map to its canonical source. No individual is assumed f
 
 FR-006 applies to all routes introduced by T010 and T020. Each route requires automated checks
 where supported and manual keyboard, focus, heading, alternative-text, contrast, reduced-motion,
-and mobile review. T000 verifies that these gates are present in governance and templates; it
-does not claim that unbuilt pages pass them.
+and mobile review. T001 verifies the technical shell with Playwright keyboard, reduced-motion,
+desktop/320-pixel checks, screenshot review, and color-pair measurements; this is not a production
+route accessibility claim. T000 verifies only governance and template gates.
 
 ### Privacy and Security Requirements
 

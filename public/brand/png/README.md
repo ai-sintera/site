@@ -1,6 +1,6 @@
 # PNG assets
 
-GitHub accepts these files for organization and repository avatars.
+GitHub accepts these files for organization and repository avatars:
 
 - `organization.png` — organization avatar
 - `product.png` — product avatar
@@ -10,4 +10,8 @@ GitHub accepts these files for organization and repository avatars.
 - `examples.png` — examples repository avatar
 - `infrastructure.png` — infrastructure repository avatar
 
-All files are 1024 x 1024 PNG images. The SVG files in the parent directory remain the editable source of truth.
+The site also includes `social-card.png`, the default Open Graph rendering derived from
+`../social-card.svg` by `npm run assets:build`.
+
+All files are 1024 x 1024 PNG images. The SVG files in the parent directory remain the editable
+source of truth.

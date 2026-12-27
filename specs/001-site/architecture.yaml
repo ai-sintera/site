@@ -20,7 +20,7 @@ modules:
     mayImport: [.specify/, specs/, public/brand/]
     requirements: [FR-004]
   - path: src/
-    status: planned
+    status: existing
     purpose: Astro pages, layouts, components, styles, and content collections
     owner: site maintainer
     mayImport: [public/brand/, specs/]
@@ -85,7 +85,7 @@ requirements:
 informationArchitecture:
   - path: /
     title: Sintera
-    source: src/content/pages/landing.md (planned T010)
+    source: src/content/pages/landing.md (draft T001; publish T010)
     owner: product maintainer
     status: planned
     requirements: [FR-005, FR-006, FR-007, FR-008]
@@ -115,7 +115,7 @@ informationArchitecture:
     requirements: [FR-005, FR-006, FR-007, FR-008, FR-011]
   - path: /docs/
     title: Documentation index
-    source: src/content/docs/ index (planned T020)
+    source: src/content/docs/index.md (draft T001; publish T020)
     owner: site maintainer
     status: planned
     requirements: [FR-005, FR-006, FR-007, FR-008, FR-011]
@@ -177,6 +177,11 @@ brand:
     - public/brand/examples.svg
     - public/brand/infrastructure.svg
     - public/brand/integrations.svg
+    - public/brand/favicon.svg
+    - public/brand/wordmark-dark.svg
+    - public/brand/wordmark-light.svg
+    - public/brand/social-card.svg
+    - public/brand/png/social-card.png
     - public/brand/png/organization.png
     - public/brand/png/product.png
     - public/brand/png/site.png

@@ -2,7 +2,7 @@
 
 **Feature:** `001-site`
 **Source of process:** Sintera Spec-Driven workflow and this repository's Spec Kit 1.5.1 setup
-**Status:** T000 complete; remaining tasks proposed
+**Status:** T000 and T001 complete; remaining tasks proposed
 **Requirements:** [`spec.md`](spec.md) | **Design:** [`plan.md`](plan.md)
 
 Task IDs T000-T030 are stable roadmap identifiers, not sequential Spec Kit task numbers.
@@ -50,12 +50,12 @@ verification. Only checked items have been executed.
 
 ### T001 — Scaffold the Astro site
 
-- [ ] Add Astro and TypeScript configuration with exact dependency lockfile.
-- [ ] Add base layout, semantic navigation, skip link, responsive shell, and content collections
+- [x] Add Astro and TypeScript configuration with exact dependency lockfile.
+- [x] Add base layout, semantic navigation, skip link, responsive shell, and content collections
   implementing `contracts/site-content.schema.json`.
-- [ ] Use canonical Sintera assets from `public/brand/`; update the required inventory for additions.
-- [ ] Add favicon, Open Graph defaults, and reviewed font loading without unapproved tracking.
-- [ ] Add build, internal-link, and asset smoke checks for the static output.
+- [x] Use canonical Sintera assets from `public/brand/`; update the required inventory for additions.
+- [x] Add favicon, Open Graph defaults, and reviewed font loading without unapproved tracking.
+- [x] Add build, internal-link, and asset smoke checks for the static output.
 
 - **FR/SC:** FR-005, FR-006, FR-007, FR-008 / SC-004, SC-007
 - **Inputs:** T000 manifest, content contract, brand guide
@@ -63,10 +63,15 @@ verification. Only checked items have been executed.
   `scripts/`, `tests/`
 - **Depends on:** T000
 - **Owner:** Site implementer; accessibility review by site maintainer
-- **Verification:** Clean locked `npm ci`; `npm run build`; internal link/asset checks; manual
-  shell keyboard and 320-pixel smoke review
-- **Acceptance:** `npm run build` produces a static `dist/` with no broken assets. No production
-  accessibility claim is made until T010/T030 route checks finish.
+- **Verification:** Clean locked `npm ci`; formatting, ESLint, and `astro check`; `npm run build`;
+  Node unit and static-output link/fragment/asset checks; Playwright keyboard, external-request,
+  reduced-motion, desktop, and 320-pixel shell smoke review
+- **Acceptance:** `npm run build` produces a static `dist/` with no broken internal links or assets.
+  The shell has no third-party font/script/analytics request. No production route accessibility
+  claim is made until T010/T020/T030 route checks finish. **Result:** Passed locally through clean
+  `npm ci`, build, static-output, SDD, dependency, and desktop/320-pixel browser checks; see
+  `evidence.md`. External [PR #12](https://github.com/ai-sintera/site/pull/12) CI is tracked
+  separately and remains a T002 implementation gate.
 
 ### T002 — Add pull request CI
 
