@@ -97,10 +97,54 @@
 | Spec Kit 1.5.1 | Installed with `uv`; exact version recorded | Bootstrap stops on unavailable package or version mismatch |
 | PyYAML 6.0.5 | Exact version executed through `uv` | Validator exits nonzero if parsing or dependency setup fails |
 | jsonschema 4.26.0 | Exact version executed through `uv` | Invalid manifest fails with schema path |
-| Astro / Node | Not installed in T000 | T001 cannot be accepted until locked install and build pass |
+| Astro / Node | Exact T001 versions pinned in `package-lock.json` | A failed locked install, build, or shell gate blocks acceptance |
 | Preview provider | Unselected | T003 remains unverified; no production permission is inferred |
 | Production provider | Unselected | T004 remains unverified and must record an ADR |
 | `sintera-sdd` | External, no reviewed source/version | Must remain uninstalled; bootstrap never executes its hooks |
 
 Success is measured by SC-001 through SC-003 for T000. Later success metrics and their required
 evidence remain explicitly mapped in `spec.md` and `tasks.md`.
+
+## R-007: T001 locked runtime and validation stack
+
+- **Decision**: Pin Astro 7.5.3, TypeScript 6.0.3, `@astrojs/check` 0.9.12, npm 11.21.3, and
+  Node 24.24.0. Keep the declared Node floor at Astro's required 22.23.4 while documenting the
+  exact runtime used for validation in `.nvmrc`.
+- **Source**: npm registry engine and peer-dependency metadata resolved on 2026-12-27; the
+  installed lockfile is the authoritative transitive dependency record.
+- **Rationale**: Astro 7 provides the current static-content toolchain. The latest TypeScript 7
+  line is outside `@astrojs/check` 0.9.12's declared TypeScript 5/6 peer range, so TypeScript
+  6.0.3 is the newest compatible resolved release.
+- **Consequence**: `npm ci` is the only supported clean install path. Runtime upgrades require
+  lockfile review and repeated build, static-output, and browser checks.
+- **Dependency security review**: The initial Cheerio selection pulled vulnerable HTML parser
+  transitive dependencies and was replaced by Node HTML Parser 9.0.23. Astro's SVGO 4.1.0 receives
+  reviewed `css-select==7.0.0` and `css-what==8.1.0` overrides through `package.json`; an explicit
+  SVG optimization smoke test passed and `npm audit` reported zero vulnerabilities.
+
+## R-008: Local typography and canonical T001 assets
+
+- **Decision**: Self-host Space Grotesk, Inter, and IBM Plex Mono through exact Fontsource 6.0.1
+  packages. Add SVG-source favicon, light/dark outlined wordmarks, and a 1024-square social card
+  with its derived PNG under the canonical `public/brand/png/` export directory.
+- **Source**: `public/brand/brand-guide.md` typography, color, favicon, and social-card rules.
+- **Rationale**: Package-managed local fonts avoid third-party requests and make
+  `font-display: swap` reviewable. Outlined wordmarks preserve the specified Space Grotesk shapes
+  without relying on viewer-installed fonts. The square social PNG follows the repository's
+  existing required-PNG dimension validator; final production social metadata remains a T030 gate.
+- **Alternatives considered**: Remote font stylesheets were rejected by the privacy baseline.
+  Viewer-dependent SVG text was rejected for portable wordmarks. A hosting origin was not invented
+  for absolute canonical/OG URLs before domain selection.
+- **Consequence**: Font CSS and WOFF2 files are bundled locally. The brand guide records ownership,
+  intended use, empty/meaningful alternative text, generation provenance, and required inventory.
+
+## R-009: T001 static-output and shell verification
+
+- **Decision**: Validate generated HTML, internal routes/fragments, referenced assets, and local CSS
+  URLs with a Node HTML Parser-based Node script. Exercise keyboard focus, skip navigation,
+  external-request absence, reduced motion, and desktop/320-pixel reflow with Playwright against
+  `astro preview`.
+- **Rationale**: Static-output checks catch orphaned or missing files independently of browser
+  error tolerance; browser checks verify the actual responsive and keyboard shell.
+- **Consequence**: These checks support only the T001 shell. They do not claim T010/T020 route
+  accessibility or T030 final contrast, SEO, domain, and production approval.

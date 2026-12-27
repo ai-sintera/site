@@ -38,6 +38,11 @@ requiredBrandAssets:
   - public/brand/examples.svg
   - public/brand/infrastructure.svg
   - public/brand/integrations.svg
+  - public/brand/favicon.svg
+  - public/brand/wordmark-dark.svg
+  - public/brand/wordmark-light.svg
+  - public/brand/social-card.svg
+  - public/brand/png/social-card.png
   - public/brand/png/organization.png
   - public/brand/png/product.png
   - public/brand/png/site.png
