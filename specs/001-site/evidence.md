@@ -41,8 +41,23 @@ T001-T030 checks remain not run until their components exist.
 
 ## Clean-checkout validation
 
-- Git archive extraction followed by validator execution: **not-run** — candidate commit pending.
-  The final command and result are reported in the pull request summary after commit.
+- `git archive HEAD | tar -x -C <temporary-directory>`, followed by `./scripts/validate-sdd.sh`
+  and the unit-test command inside the export: **passed** on commit
+  `2287637dd6163a5c3e2d355bd06de52cb554269f` — validator accepted 24 artifacts and 14 assets;
+  all 9 tests passed. The same archive check is repeated on the final evidence commit and its
+  result is reported in the delivery summary.
+- Requirement coverage: FR-001, FR-003, FR-004; SC-001, SC-002, SC-003.
+
+## Publication and external CI
+
+- `git push -u origin chore/t000-spec-driven-workflow`: **failed** — GitHub HTTPS reported
+  `could not read Username for 'https://github.com'`; no credential helper or GitHub token is
+  configured. Existing SSH authentication was also checked and denied (`Permission denied
+  (publickey)`). No branch was published and no PR was created.
+- Existing PR lookup for `ai-sintera:chore/t000-spec-driven-workflow`: **passed** — GitHub API
+  returned an empty list before the push attempt.
+- External CI: **unavailable** — publication is blocked and no repository workflow exists before
+  T002. This is not recorded as a successful or completed CI run.
 
 ## Build and static site checks
 
