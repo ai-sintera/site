@@ -1,6 +1,6 @@
 # Implementation Plan: Sintera Public Site MVP
 
-**Branch**: `ci/t002-pull-request` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
+**Branch**: `feat/t003-preview-deployment` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
 ## Summary
 
@@ -10,9 +10,10 @@ complete feature artifacts, and a schema-driven validator for required artifacts
 T001 adds the locked static Astro/TypeScript foundation, shared responsive layout, draft content
 collections, canonical favicon/wordmark/Open Graph assets, self-hosted fonts, and executable
 build/static-output/browser checks. T002 adds fail-closed pull request quality jobs, revision-labelled
-static artifacts, actionable summaries, and branch-rule enforcement. Later tasks add reviewed public
-content, documentation, previews, protected deployment, and final release quality without changing
-the agreed scope.
+static artifacts, actionable summaries, and branch-rule enforcement. T003 adds isolated per-PR GitHub
+Pages directories fed only by successful T002 artifacts, with visible failure checks and automatic
+cleanup. Later tasks add reviewed public content, documentation, independently protected production
+deployment, and final release quality without changing the agreed scope.
 
 ## Technical Context
 
@@ -27,8 +28,13 @@ the agreed scope.
 - **Pull request automation (T002)**: GitHub-hosted Ubuntu 24.04; commit-pinned checkout 7.0.1,
   setup-node 7.2.0, upload-artifact 7.0.2, and setup-uv 10.4.2. Node 24.24.0, npm 11.21.3, uv 0.13.15
   with an explicit archive SHA-256, and Python 3.11.14 are selected explicitly.
-- **Storage**: Git-versioned Markdown, YAML, JSON, SVG, and PNG; no runtime database.
-- **Target**: Static HTTPS hosting; preview and production providers selected in T003/T004.
+- **Preview automation (T003)**: commit-pinned download-artifact 8.0.1; a read-only resolver/preparer,
+  an isolated `gh-pages` publisher, a check/comment reporter, and retry-safe close/scheduled cleanup.
+  No external provider credentials, analytics, production environment, or production workflow are added.
+- **Storage**: Git-versioned Markdown, YAML, JSON, SVG, and PNG; public preview files and non-sensitive
+  revision metadata on the orphan `gh-pages` branch; no runtime database.
+- **Target**: Preview-only GitHub Pages project site selected by ADR-003; production provider and
+  protected production environment remain deferred to T004.
 - **Scope**: T000 delivers no visitor-facing pages and makes no build, accessibility-test,
   preview, deployment, or rollback claims.
 
@@ -121,7 +127,43 @@ than runtime third-party requests.
 Deployment consumes `dist/` and follows `contracts/static-deployment.yaml`. T002 runs required
 checks; T003 adds per-PR previews without production privileges; T004 protects `main`, records
 source SHA/artifact metadata, and drills restoration of the previous successful artifact.
-Provider selection requires later ADRs and cannot be inferred from this provider-neutral plan.
+
+### T003 preview provider and trust boundary
+
+ADR-003 selects a project GitHub Pages site backed only by the orphan `gh-pages` branch. Each PR uses
+`/site/previews/pr-<N>/`; no custom domain is configured and this branch is not a production target.
+The official Pages `preview` input is rejected because its upstream action explicitly labels it alpha
+and unavailable publicly. Hosted providers requiring account tokens are rejected for this repository's
+current credential-free preview boundary.
+
+`preview.yml` reacts to successful completion of `Pull Request CI`. The privileged follow-on workflow
+uses trusted source from its own ref and never checks out or executes the PR head. It accepts only a
+`pull_request` run with overall success and exactly one open PR/head, then requires exactly one unexpired
+`site-dist-<40-character build SHA>` artifact from that run. Missing, stale, duplicate, or mismatched
+identity fails closed. Because GitHub only activates `workflow_run` from the default branch, pre-merge
+acceptance uses `workflow_dispatch` with the real CI run ID and PR number; this limitation is recorded
+rather than represented as an automatic pre-merge trigger.
+
+The resolve job has only Actions read and check write access. Preparation has only content/Actions read
+access: it downloads the selected artifact with digest mismatch set to error, reruns static validation,
+rejects symlinks and unsafe paths, rewrites root-relative HTML/CSS references under the PR prefix, and
+adds public `preview.json` provenance with the contract fields `sourceRevision`, `artifactSha256`, and
+`builtAtUtc` plus artifact digest, tree hash, and preparation/expiry timestamps. It never rebuilds Astro
+or receives write credentials. The
+publisher downloads only that prepared artifact, revalidates the current PR head, checks out `gh-pages`,
+and changes only its numeric PR directory. Persisted Git credentials exist only in this isolated publish
+checkout; no PR source or dependency lifecycle script runs there.
+
+A final always-evaluated reporting job completes the `Preview deployment` check on the PR head and
+updates one marker-based PR comment. Success publishes only the clean HTTPS path, PR head/build SHA,
+and retention behavior; failure links the run. GitHub's Check API makes a privileged `workflow_run`
+failure visible on the originating PR rather than only on the default branch.
+
+Closing a PR removes its directory. A daily scheduled/dispatchable cleanup also removes directories for
+closed PRs and previews whose `expiresAtUtc` has passed (30 days after the latest preparation). Cleanup
+is idempotent and fails visibly on API, Git, or Pages errors. Prepared workflow artifacts expire after
+one day; that does not replace hosted-preview cleanup. Rollback disables the preview workflow/Pages
+source and removes only preview directories without changing `main`, production, or the T002 CI gate.
 
 ## Contracts and Data
 
@@ -145,10 +187,11 @@ require an ADR and repeated affected tests.
    document clean bootstrap; record executed evidence.
 2. **T001 (completed)**: scaffold Astro and TypeScript, base layout, content collections,
    brand/favicon/OG/font support, and produce `dist/`.
-3. **T002 (this change)**: add locked pull-request CI for formatting, lint, types, unit/static-output
+3. **T002 (completed)**: add locked pull-request CI for formatting, lint, types, unit/static-output
    and browser-shell tests, build, links, assets, SDD, summaries, and artifact upload. The site and SDD
    jobs feed one fail-closed `Required PR checks` context required on `main`.
-4. **T003**: add isolated PR preview deployment and URL reporting.
+4. **T003 (this change)**: add artifact-bound isolated PR previews, URL/check reporting, retention,
+   cleanup, and live security/availability evidence without implementing production delivery.
 5. **T004**: add protected green-main production deployment, metadata, and tested rollback.
 6. **T010/T020**: publish core pages and documentation with ownership and source provenance.
 7. **T030**: complete domain, SEO, accessibility, mobile, and privacy-gated analytics work.
@@ -183,6 +226,18 @@ Although original numeric IDs do not express chronological order exactly, depend
   If the implementation run does not itself observe a failure, use a separate, clearly marked
   negative-fixture PR to prove the failed job, failed aggregate, and merge block; close it unmerged.
   No preview or production deployment is executed.
+- **T003 local fixtures**: require a test-first missing-workflow failure; parse and actionlint
+  `preview.yml`; verify immutable Actions, job-level permissions, no `pull_request_target`/provider
+  secrets, same-run artifact selection, safe base rewriting, symlink rejection, deterministic metadata,
+  all dependency-result report combinations, and idempotent close/expiry cleanup.
+- **T003 live preview**: use the T003 PR's green CI run for an explicitly identified manual dispatch;
+  verify the PR check, comment and Step Summary, poll the exact HTTPS URL and metadata, exercise all
+  assets/fragments in Chromium at desktop and 320 pixels, inspect requests for unexpected third parties,
+  and compare the deployed provenance with the artifact API. Re-run dispatch after a no-change candidate
+  to prove idempotence, then test cleanup through the same workflow and restore one final PR preview.
+- **T003 isolation inspection**: record job permissions, absence of repository/provider secrets and a
+  production environment, protected `main` ruleset readback, and `git push --dry-run` rejection for
+  `main` from the preview publisher if GitHub reports it accurately. Never execute a production deploy.
 - **Later tasks**: execute CI/preview/deploy/rollback gates only when their components exist.
   Record pending checks as not run.
 
@@ -202,18 +257,28 @@ ruleset with strict up-to-date checking while preserving existing deletion, non-
 rules. Rollback requires a reviewed revert of the workflow/documentation together with removal or
 replacement of that required context; removing only one side either leaves an unsatisfiable merge gate
 or silently weakens FR-012. Static artifacts expire after seven days and are never deployment evidence
-by themselves. Generated `dist/` remains ignored and uncommitted. The shared extension remains disabled
-and deployment providers remain untouched.
+by themselves. Generated `dist/` remains ignored and uncommitted. The shared extension remains disabled.
+
+T003 enables only the preview Pages source and workflows. Automatic post-CI deployment becomes active
+when the reviewed workflow reaches `main`; before then, manual dispatch exercises the exact same jobs
+without claiming automatic activation. Preview rollback can remove the PR directory, disable the Pages
+source, or revert `preview.yml` without changing the required CI check or any production target. T004
+must not reinterpret the preview site as production.
 
 | Risk | Mitigation |
 |---|---|
 | `uv` downloads validator packages on an uncached machine | Versions are exact; dependency setup failure is explicit and blocks acceptance |
 | Generated brand assets drift from their sources | Pinned generator and font dependencies, deterministic hash comparison, required inventory, and visual smoke checks |
 | Upstream documents are proposed rather than shipped | Route status remains planned and source/provenance rules prohibit overclaiming |
-| Deployment provider remains unselected | Provider-neutral safety contract is complete; T003/T004 remain blocked for acceptance until ADRs |
+| Production provider remains unselected | T003 selects only preview hosting; T004 remains blocked for production acceptance until its own ADR |
+| Preview workflow token is used outside its intended branch | Write credentials exist only in publish/cleanup jobs; PR code is never executed there; `main` ruleset readback and dry-run inspection test the barrier |
+| An old or foreign artifact is deployed | Resolve exactly one same-run revision-labelled artifact, use digest-error download, and recheck PR head immediately before publish |
+| Root-relative assets escape the PR subdirectory | Rewrite and unit-test HTML/CSS references, validate before transformation, and smoke-test the real HTTPS preview |
+| Closed or abandoned previews accumulate | Close-triggered idempotent cleanup plus daily closed/30-day expiry sweep, with manual retry and visible failure |
+| `workflow_run` is inactive before merge | Use a real manual dispatch for pre-merge evidence and state the activation limitation; do not claim an automatic trigger was observed |
 | Shared extension may introduce executable hooks | It remains external/uninstalled until source, version, integrity, compatibility, and trust review |
 | Required context and workflow drift apart | Regression tests fix the aggregate name and dependencies; live ruleset readback is mandatory evidence |
-| Artifact is mistaken for a deployed or differently tested revision | Upload only after all site steps succeed, name it with `github.sha`, record PR head/build revision, and keep T003/T004 undeployed |
+| Artifact is mistaken for a deployed or differently tested revision | Upload only after all site steps succeed, name it with `github.sha`, record PR head/build revision, and bind preview deployment to that exact run/artifact |
 | Hosted browser dependencies differ from the local minimal host | Install the locked Playwright Chromium with standard Ubuntu dependencies in CI; retain local and remote evidence separately |
 
 ## Complexity Tracking

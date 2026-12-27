@@ -172,4 +172,33 @@ evidence remain explicitly mapped in `spec.md` and `tasks.md`.
   its no-migration rationale.
 - **Consequence**: Every external Action is immutable, dependency installation fails closed, seven-day
   artifacts and summaries identify both PR head and build revision, and no preview or production claim
-  is made. Action upgrades require reviewed commit/license updates and repeated workflow tests.
+  is made by T002 itself. Action upgrades require reviewed commit/license updates and repeated workflow tests.
+
+## R-011: T003 preview-only GitHub Pages and artifact handoff
+
+- **Decision**: Back isolated PR directories with an orphan `gh-pages` GitHub Pages source and consume
+  the exact T002 run artifact through a privileged `workflow_run` follow-on. Use no provider secret,
+  production environment, custom domain, or production Pages deployment. ADR-003 is normative.
+- **Source and provider constraint**: The official `actions/deploy-pages` `action.yml` and README describe
+  its `preview` input as alpha and “not available to the public”; it is therefore not selected. GitHub
+  Pages project hosting provides HTTPS paths without introducing an external hosting credential.
+- **Pinned source addition**: `actions/download-artifact` 8.0.1, commit
+  `3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c`, MIT license verified at that exact ref. Its
+  `digest-mismatch: error` default is made explicit. Existing checkout, setup-node, and upload-artifact
+  pins remain those reviewed in R-010; no new npm or Python runtime dependency is introduced.
+- **Security rationale**: T002's unprivileged `pull_request` workflow handles arbitrary source. The
+  follow-on uses trusted workflow source, same-run artifact identity, read-only preparation, narrowly
+  isolated write jobs, and a separate reporter. This supports fork previews without `pull_request_target`
+  or executing fork code with a write token. The active `main` ruleset is inspected as the code-write
+  barrier; `gh-pages` is contractually excluded from future production hosting.
+- **URL adaptation**: Project Pages previews occupy subpaths, so preparation rewrites root-relative
+  HTML/CSS references to `/site/previews/pr-<N>/` while preserving external, fragment, data, and other
+  non-root references. Unit fixtures and real Chromium request checks are required; preparation is not
+  represented as a general JavaScript rewriting solution.
+- **Retention**: PR close triggers immediate idempotent removal. Scheduled/manual cleanup removes closed
+  previews and those older than 30 days since latest preparation. One-day handoff artifact retention is
+  independent of hosted preview expiry. Failures remain visible and cleanup can be retried.
+- **Activation limitation**: GitHub requires a `workflow_run` file on the default branch before automatic
+  triggering. A real pre-merge manual dispatch is valid live-provider evidence but is not recorded as an
+  observed automatic trigger. This constraint must disappear only after the reviewed workflow reaches
+  `main`; no merge is authorized by T003 itself.

@@ -32,10 +32,10 @@ modules:
     mayImport: []
     requirements: [FR-004, FR-008]
   - path: deploy/
-    status: planned
-    purpose: Provider-specific static preview and production deployment configuration
+    status: existing
+    purpose: GitHub Pages preview preparation, reporting, and cleanup; production remains planned
     owner: release maintainer
-    mayImport: [dist/]
+    mayImport: [scripts/, dist/]
     requirements: [FR-007, FR-009, FR-010]
   - path: dist/
     status: generated
@@ -45,7 +45,7 @@ modules:
     requirements: [FR-009, FR-010, FR-012]
   - path: .github/workflows/
     status: existing
-    purpose: Fail-closed pull request checks, summaries, and artifacts; later previews and deployment
+    purpose: Fail-closed pull request checks, artifact-bound previews, and later protected deployment
     owner: release maintainer
     mayImport: [scripts/, deploy/, dist/]
     requirements: [FR-004, FR-006, FR-009, FR-010, FR-012]

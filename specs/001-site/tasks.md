@@ -2,7 +2,7 @@
 
 **Feature:** `001-site`
 **Source of process:** Sintera Spec-Driven workflow and this repository's Spec Kit 1.5.1 setup
-**Status:** T000, T001, and T002 complete; remaining tasks proposed
+**Status:** T000-T002 complete; T003 in progress; remaining tasks proposed
 **Requirements:** [`spec.md`](spec.md) | **Design:** [`plan.md`](plan.md)
 
 Task IDs T000-T030 are stable roadmap identifiers, not sequential Spec Kit task numbers.
@@ -110,21 +110,37 @@ verification. Only checked items have been executed.
 
 ### T003 — Add preview deployment
 
-- [ ] Create `.github/workflows/preview.yml` and select the preview provider through an ADR.
-- [ ] Deploy every pull request to a temporary HTTPS preview after required checks.
-- [ ] Add the preview URL to the pull request summary without sensitive query data.
-- [ ] Keep production credentials unavailable and production publish permission denied.
-- [ ] Document preview expiry, cleanup, and failure behavior.
+- [ ] Create `.github/workflows/preview.yml` and record the preview-only GitHub Pages `gh-pages`
+      provider and trust boundary in ADR-003.
+- [ ] Resolve exactly one successful same-run T002 `site-dist-<build SHA>` artifact; reject failed CI,
+      missing/expired/duplicate artifacts, ambiguous PRs, stale heads, and unsafe artifact files.
+- [ ] Prepare isolated `/site/previews/pr-<N>/` output with tested HTML/CSS URL adaptation and public
+      revision/artifact/expiry metadata; deploy it to temporary HTTPS hosting after required checks.
+- [ ] Add the clean preview URL to a marker-based PR comment, `Preview deployment` PR check, and Step
+      Summary; make every preparation, publication, verification, and reporting failure visible.
+- [ ] Keep provider secrets and production credentials absent; confine content write to `gh-pages`
+      publish/cleanup jobs, preserve the `main` ruleset, and deny any production publishing path.
+- [ ] Document and implement idempotent close cleanup, daily closed/30-day expiry cleanup, manual retry,
+      one-day handoff artifact retention, failure behavior, and preview-only rollback.
+- [ ] Add Node and Python negative fixtures plus actionlint coverage and record local, clean-export,
+      real-provider, PR-reporting, browser, isolation, and cleanup observations in `evidence.md`.
 
 - **FR/SC:** FR-007, FR-009 / SC-005
-- **Inputs:** T002 artifact, static deployment contract, provider ADR
-- **Paths:** `.github/workflows/preview.yml`, `deploy/`, `specs/001-site/decisions/`, `evidence.md`
+- **Inputs:** T002 artifact, static deployment contract, issue #6 acceptance criteria, ADR-003
+- **Paths:** `.github/workflows/preview.yml`, `deploy/`, `tests/test_preview_workflow.py`,
+  `tests/preview-deployment.test.mjs`, `docs/previews.md`, ADR-003, and T003 updates under
+  `specs/001-site/`
 - **Depends on:** T002
 - **Owner:** Release maintainer; security review required
-- **Verification:** Test PR receives a working URL; inspect environment and token permissions;
-  attempt production access only through non-destructive permission inspection, not deployment
+- **Verification:** Test-first missing-workflow failure; complete local gates and clean export; manual
+  dispatch against the real green T003 PR CI run; working HTTPS URL and exact metadata; PR check,
+  comment, and summary; desktop/320-pixel browser requests and navigation; token/job/environment/ruleset
+  inspection; idempotent redeploy and close/expiry cleanup. Production access is inspected only through
+  non-destructive permission/ruleset checks, never a production deployment.
 - **Acceptance:** Every test PR has a working preview and preview builds cannot publish production.
-  Unavailable CI/preview evidence leaves this task incomplete.
+  Failures are visible as PR checks and cleanup is demonstrated. Unavailable CI/preview evidence leaves
+  this task incomplete. Pre-merge manual dispatch is not misreported as an automatically triggered
+  `workflow_run`; default-branch activation is documented as a post-merge platform requirement.
 
 ### T004 — Add production deployment
 

@@ -23,10 +23,15 @@ checks:
     - required brand asset and SDD validation
   revisionRule: every result must identify the same immutable sourceRevision
 preview:
-  trigger: pull_request
-  url: unique temporary HTTPS URL recorded in the pull request summary
+  trigger: successful Pull Request CI workflow_run; manual dispatch for pre-merge verification
+  provider: GitHub Pages project site on the preview-only gh-pages branch
+  url: https://ai-sintera.github.io/site/previews/pr-<N>/ without query credentials
+  artifactRule: exactly one unexpired site-dist-<build SHA> from the successful source run
+  reporting: Preview deployment check, marker-based PR comment, and step summary
   productionCredentials: false
   productionPublishPermission: false
+  retention: remove on PR close and sweep closed or 30-day-expired previews daily
+  cleanupFailure: nonzero visible workflow result; retry without touching unrelated PR directories
   failure: unavailable preview or unproven isolation blocks T003 acceptance
 production:
   trigger: successful main workflow after environment approval

@@ -1,9 +1,9 @@
 # Feature Specification: Sintera Public Site MVP
 
-**Feature Branch**: `ci/t002-pull-request`
+**Feature Branch**: `feat/t003-preview-deployment`
 **Created**: 2026-12-27
-**Status**: T000, T001, and T002 implemented; reviewed public pages and documentation proposed
-**Input**: T000 and the site MVP scope in the original `specs/001-site/tasks.md`
+**Status**: T000, T001, and T002 implemented; T003 preview delivery in progress
+**Input**: T003 and the site MVP scope in the original `specs/001-site/tasks.md`
 
 ## Problem
 
@@ -32,9 +32,10 @@ before site implementation begins.
   product, architecture, evaluation, security, or documentation content owned by T010/T020.
   Production canonical origins remain deferred to T030, while local OG image defaults ship in T001.
 - The MVP does not enable analytics before a privacy policy is published.
-- Production hosting selection and credentials are deferred to T004; preview hosting selection
-  is deferred to T003. T002 produces and validates a workflow artifact but does not deploy it or
-  grant preview/production credentials.
+- Production hosting selection and credentials are deferred to T004. ADR-003 selects a GitHub Pages
+  `gh-pages` branch exclusively for per-PR previews; its token and preview branch MUST NOT become the
+  production deployment mechanism. T002 produces and validates a workflow artifact but does not deploy
+  it or grant preview/production credentials.
 
 ## User Scenarios & Testing
 
@@ -150,6 +151,12 @@ the revision-labelled artifact, the failure summary, and the repository merge ru
 - Proposed upstream product behavior must be labelled and cannot be rewritten as a shipped claim.
 - Unavailable preview or hosting providers leave the deployment unchecked and block its release
   acceptance; they do not turn a pending check into a pass.
+- A missing, expired, duplicated, or wrong-revision CI artifact MUST fail preview preparation rather
+  than select an older artifact. A superseded PR head MUST NOT overwrite the current preview.
+- Preview cleanup MUST be safe to retry. Failure to deploy, verify HTTPS, publish the URL, or remove an
+  expired preview MUST remain visible; a partially published preview is not recorded as successful.
+- Fork pull requests use the privileged `workflow_run` boundary only after the unprivileged CI workflow
+  succeeds; deployment MUST NOT check out or execute the fork's source or workflow.
 - Reduced-motion preferences, no-JavaScript navigation, empty documentation collections, and
   broken internal links must not make core content unreachable.
 - A failed, cancelled, missing, or skipped required CI job MUST leave `Required PR checks`
@@ -181,8 +188,12 @@ the revision-labelled artifact, the failure summary, and the repository merge ru
   private repository data.
 - **FR-008**: Public pages MUST use canonical assets under `public/brand/`; required avatars
   MUST use the PNG exports and editable brand changes MUST retain SVG source provenance.
-- **FR-009**: Every pull request MUST receive a temporary preview after required checks, and
-  the preview MUST lack production credentials and production publishing permission.
+- **FR-009**: Every pull request MUST receive a unique temporary HTTPS preview after the complete
+  required CI workflow succeeds, using the immutable static artifact from that same run. The preview
+  URL MUST be published to the pull request and check summary without credentials or sensitive query
+  data. Preview automation MUST lack production credentials and production publishing permission;
+  failures MUST appear as pull request checks. Closing a PR MUST remove its preview, and abandoned
+  previews MUST expire after the documented retention period.
 - **FR-010**: Production MUST deploy only a successful immutable `main` build, publish the
   source commit as deployment metadata, and document restoration of the previous deployment.
 - **FR-011**: The site MUST publish architecture, roadmap, SDD, local quickstart, SkillOpt,
@@ -217,6 +228,13 @@ require an inventory and privacy review. T002 uses no deployment or provider cre
 not persist checkout credentials; automation receives only the content read access needed to build
 and validate the pull request.
 
+T003 uses GitHub's scoped `GITHUB_TOKEN`, never a repository/provider secret. Artifact resolution and
+transformation run with read-only content and Actions permissions. Only the publish/cleanup jobs may
+write the dedicated `gh-pages` branch, and only reporting may write checks and PR comments. The active
+`main` ruleset remains a separate production-code write barrier. No production environment or external
+production credential is created. Preview content is public and must therefore contain only the
+already public static artifact plus non-sensitive revision, digest, and timestamp metadata.
+
 ### Asset Requirements
 
 The required baseline is enumerated in `.specify/validation.yml` and covers the current canonical
@@ -227,8 +245,11 @@ work, not silently treated as present by T000. Their implementation must update 
 ### Deployment and Recovery Requirements
 
 T000 declares the `deploy/` and `dist/` boundaries and a provider-neutral deployment contract.
-T002-T004 implement CI, previews, and production. T004 must record the selected provider and
-test rollback before the production acceptance criterion can pass.
+T002-T004 implement CI, previews, and production. ADR-003 records T003's preview-only GitHub Pages
+branch design, artifact verification, PR-path isolation, retention, cleanup, failure reporting, and
+rollback. The `gh-pages` branch and its repository token MUST NOT be adopted as production hosting or
+credentials by T004. T004 must independently record its provider, protected environment, least-privilege
+credentials, and tested rollback before the production acceptance criterion can pass.
 
 ### Key Entities
 
@@ -273,5 +294,7 @@ accessibility, viewport, preview-isolation, deployment, and rollback evidence.
   are introduced and locked by T001.
 - The initial product is a static public site with no server-side user data store.
 - Existing tracked files under `public/brand/` are the approved baseline for T000.
-- Deployment providers remain intentionally unselected until their dedicated tasks; this does
-  not block the provider-neutral SDD baseline.
+- GitHub Pages project hosting is available for public preview content at
+  `https://ai-sintera.github.io/site/previews/pr-<N>/`; no custom domain or production origin is implied.
+- Production hosting remains intentionally unselected until T004; the preview-only branch and token
+  cannot be reused for that release boundary.
