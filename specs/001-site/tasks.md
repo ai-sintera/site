@@ -2,7 +2,7 @@
 
 **Feature:** `001-site`
 **Source of process:** Sintera Spec-Driven workflow and this repository's Spec Kit 1.5.1 setup
-**Status:** T000-T003 complete; remaining tasks proposed
+**Status:** T000-T003 complete; T004 implementation under review; remaining tasks and live T004.10 proposed
 **Requirements:** [`spec.md`](spec.md) | **Design:** [`plan.md`](plan.md)
 
 Task IDs T000-T030 are stable roadmap identifiers, not sequential Spec Kit task numbers.
@@ -187,7 +187,7 @@ verification. Only checked items have been executed.
       `research.md`, `data-model.md`, `architecture.yaml`, `quickstart.md`, `contracts/`, and checklists,
       preserving the T003 preview-only `gh-pages` prohibition and distinguishing local fixtures from live
       evidence.
-- [ ] T004.9 [US4] Run formatting, lint, types, all Node/Python tests, build/static checks, browser checks,
+- [x] T004.9 [US4] Run formatting, lint, types, all Node/Python tests, build/static checks, browser checks,
       SDD validation, actionlint, dependency audit, and clean-export verification; publish one stacked PR,
       require its final head's full CI, and record `data-model.md` fields `EvidenceRecord.revision`,
       `EvidenceRecord.command`, `EvidenceRecord.result`, `EvidenceRecord.output`, and
@@ -208,6 +208,9 @@ verification. Only checked items have been executed.
   and rollback drill with public smoke checks
 - **Acceptance:** Only a green `main` build deploys and the previous deployment can be restored.
   No merge or live deployment is performed by this task without its own explicit authorization.
+- **Result:** T004.1–T004.9 implementation, clean-export, and initial PR #16 checks passed; the final
+  evidence head's CI is tracked separately in `evidence.md`. T004.10 live deployment/rollback and automatic
+  default-branch activation remain **not-run**, so live SC-006 acceptance is not claimed.
 
 ## Phase 4: Public Content — User Story 2 (P2)
 

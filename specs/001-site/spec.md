@@ -2,7 +2,7 @@
 
 **Feature Branch**: `feat/t004-production-deployment`
 **Created**: 2026-12-27
-**Status**: T000-T003 implemented; T004 production delivery proposed, reviewed public pages and documentation deferred
+**Status**: T000-T003 implemented; T004 implemented locally with hosted/live acceptance pending; reviewed public pages and documentation deferred
 **Input**: Issue #7, T004, and the site MVP scope in `specs/001-site/tasks.md`
 
 ## Problem

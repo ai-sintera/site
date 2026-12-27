@@ -337,6 +337,64 @@ their components exist.
   preview restore. Their run IDs are reported in the delivery summary rather than assumed successful
   in this self-referential commit.
 
+## T004 production local and clean-export verification
+
+- **Test-first failures**: `node --test tests/production-deployment.test.mjs` initially failed with
+  `ERR_MODULE_NOT_FOUND` for `deploy/production-lib.mjs`; the new Python suite failed in `setUpClass`
+  because `.github/workflows/deploy.yml` did not exist. Updated CI tests also failed on the absent `push`
+  trigger and push-safe source summaries. These failures preceded implementation and were not passes.
+- **Focused implementation fixtures**: 12/12 new Node production tests and 8/8 new Python production
+  workflow tests passed. Coverage includes current-main/green-run binding, each required job, exact
+  same-run artifacts, unsafe/forged/reused static inputs, closed public metadata, clean HTTPS URLs,
+  Direct Upload project configuration, provider commit/stage validation, unordered/malformed history,
+  previous-target selection, canonical race checks, and idempotent already-canonical rollback.
+- **Review defect correction**: the first provider fixture incorrectly required Git-specific
+  `source.config.production_branch`. Cloudflare's Direct Upload project contract uses top-level
+  `production_branch`; a focused fixture failed before the correction and then passed. Additional failing
+  fixtures drove strict RFC3339 timestamps, malformed-history refusal, and an optimistic canonical check
+  immediately before rollback mutation.
+- **Locked runtime and dependencies**: `npm ci` installed 439 packages. Node 24.24.0, npm 11.21.3, and
+  Wrangler 4.177.0 were asserted; `npx --no-install wrangler pages deploy --help` exposed the exact
+  `--project-name`, `--branch`, `--commit-hash`, `--commit-message`, and `--commit-dirty` options, and
+  project creation exposed `--production-branch`. `npm audit` reported zero vulnerabilities.
+- **Static gates**: `npm run format:check`, `npm run lint`, and `npm run typecheck` passed with seven
+  Astro files and zero diagnostics. `npm test` passed 31/31; `npm run build` produced one static page;
+  `npm run check:site` accepted 1 HTML page, 5 internal links, 20 assets, and 1 stylesheet.
+  `./scripts/validate-sdd.sh` accepted 24 required artifacts and 19 brand assets; the complete Python
+  suite passed 35/35. `rhysd/actionlint:1.7.12` accepted `ci.yml`, `preview.yml`, and `deploy.yml`.
+- **Browser setup and result**: the host `npm run test:shell` failed before page execution because
+  `libnspr4.so` is absent; no browser assertion ran. The same locked suite then passed 8/8 in
+  `mcr.microsoft.com/playwright:v1.66.1-noble` (image digest
+  `sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199`), using the
+  current user's UID and no host package installation.
+- **Protected environment readback**: GitHub environment `production` (ID 32333503900) has one required
+  reviewer, `can_admins_bypass: false`, and one custom branch policy for `main` (ID 72916526). Production
+  secret and variable name listings were empty. This proves the GitHub protection configuration only;
+  no Cloudflare project, account ID, token, project variable, or production URL was configured or used.
+- **Clean export**: commit `5735c95dfd3de389167d79354c4018ccce4d5442` was exported to
+  `/tmp/sintera-t004-export.vKDt8J`. Locked install, exact runtime/Wrangler checks, formatting, lint,
+  types, 31 Node tests, build, static validation, zero-vulnerability audit, SDD, 35 Python tests under
+  Python 3.11.14, actionlint, and 8 browser checks all passed. The archive contained no machine-local
+  `node_modules`, `dist`, or `.astro` source state.
+
+## T004 pull request and live acceptance status
+
+- Stacked implementation [PR #16](https://github.com/ai-sintera/site/pull/16) targets the open T003
+  branch, not `main`. Initial head `5735c95dfd3de389167d79354c4018ccce4d5442` passed all three required
+  checks in [run 52179809385](https://github.com/ai-sintera/site/actions/runs/52179809385): site quality/build,
+  SDD validation, and `Required PR checks`; GitHub reported `CLEAN`.
+- That run uploaded artifact `18003867664`, `site-dist-272d21435471a4d82b19eb4d3160c4a56c498a98`,
+  with API digest `sha256:771043e0fa5cb33b9ddbef219834bcc79aa315a72dd508e176f1cc5690f67f01`.
+  The artifact's `workflow_run` identifies run `52179809385` and PR head `5735c95`; all three job API
+  records identify that same head. The distinct artifact-name SHA is the PR merge-build revision, not a
+  main production revision.
+- Final evidence/status updates run the complete PR workflow again; their run IDs are reported in the
+  delivery summary rather than assumed successful in this self-referential commit.
+- No merge, Cloudflare project creation, credential setup, live production deployment, public production
+  smoke check, provider rollback, or automatic default-branch `workflow_run` activation was performed.
+  These remain **not-run** pending provider setup and separate explicit authorization. Local fixtures and
+  an ordinary PR run do not satisfy live SC-006 or T004.10.
+
 ## Deferred quality and release gates
 
 - T010/T020 reviewed public/docs pages and route-level accessibility/mobile matrices: **not-run**.
@@ -353,9 +411,10 @@ their components exist.
   Open Graph image uses `/brand/png/social-card.png` as a root-relative default.
 - The local host needed a temporary extracted Chromium runtime; hosted T002 CI independently installed
   its own standard Ubuntu dependencies and passed the browser suite without those local paths.
-- GitHub Pages is selected and tested only for previews on `gh-pages`. Production hosting, protected
-  production credentials/environment, custom domain, and rollback remain unselected/unused for T004.
-  The shared `sintera-sdd` package remains external and uninstalled.
+- GitHub Pages is selected and tested only for previews on `gh-pages`. ADR-004 selects independent
+  Cloudflare Pages production and the GitHub `production` reviewer/main protection is configured, but the
+  Cloudflare project/credentials, provider URL, custom domain, live deployment, and rollback remain
+  unconfigured or not-run. The shared `sintera-sdd` package remains external and uninstalled.
 - No repository GitHub Actions workflow exists before T002; absence of checks is not a pass.
 
 ## Reviewer decision
