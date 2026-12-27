@@ -148,3 +148,28 @@ evidence remain explicitly mapped in `spec.md` and `tasks.md`.
   error tolerance; browser checks verify the actual responsive and keyboard shell.
 - **Consequence**: These checks support only the T001 shell. They do not claim T010/T020 route
   accessibility or T030 final contrast, SEO, domain, and production approval.
+
+## R-010: T002 deterministic pull request automation
+
+- **Decision**: Run separate site and SDD jobs on GitHub-hosted Ubuntu 24.04 with top-level
+  `contents: read`, disabled persisted checkout credentials, and no deployment secrets. Require both
+  jobs through an always-evaluated `Required PR checks` aggregate that accepts only exact `success`
+  results. Upload `dist/` only after every site gate succeeds, naming it with the tested `github.sha`.
+- **Rationale**: Independent jobs keep Node and Python setup failures attributable, while the aggregate
+  prevents a failed, cancelled, or skipped dependency from becoming mergeable. Same-run artifact upload
+  avoids stale output and gives T003 a provider-neutral input without granting deployment privileges.
+- **Pinned sources**:
+  - `actions/checkout` 7.0.1, commit `3d3c42e5aac5ba805825da76410c181273ba90b1`, MIT;
+  - `actions/setup-node` 7.2.0, commit `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`, MIT;
+  - `actions/upload-artifact` 7.0.2, commit `cf430e030ddbb5b0abf93d22962f4752f3646cd9`, MIT;
+  - `astral-sh/setup-uv` 10.4.2, commit `36300bab3f61b84e19f32b6bd26b7897f3c7e951`, MIT.
+- **Runtime integrity**: setup-node reads exact Node 24.24.0 from `.nvmrc`; npm 11.21.3 is installed
+  explicitly and its reported version is asserted. `npm ci` uses `package-lock.json`. setup-uv installs
+  uv 0.13.15 and Python 3.11.14 with required checksum verification; the official Linux x86_64 uv
+  archive SHA-256 is `0bfe1e1319fcf977189b2cae1e39de6525f9412714a580b5c6d209d03e7dceab` because this
+  Action release predates uv 0.13.15 and has no bundled checksum for it. PyYAML and jsonschema retain
+  their exact existing versions. ADR-002 records the backward-compatible FR-012 schema widening and
+  its no-migration rationale.
+- **Consequence**: Every external Action is immutable, dependency installation fails closed, seven-day
+  artifacts and summaries identify both PR head and build revision, and no preview or production claim
+  is made. Action upgrades require reviewed commit/license updates and repeated workflow tests.

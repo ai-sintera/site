@@ -39,16 +39,16 @@ modules:
     requirements: [FR-007, FR-009, FR-010]
   - path: dist/
     status: generated
-    purpose: Reproducible static build output excluded from version control
+    purpose: Reproducible static build output excluded from version control and uploaded by PR CI
     owner: release maintainer
     mayImport: []
-    requirements: [FR-009, FR-010]
+    requirements: [FR-009, FR-010, FR-012]
   - path: .github/workflows/
-    status: planned
-    purpose: Pull request checks, previews, and protected production delivery
+    status: existing
+    purpose: Fail-closed pull request checks, summaries, and artifacts; later previews and deployment
     owner: release maintainer
     mayImport: [scripts/, deploy/, dist/]
-    requirements: [FR-004, FR-006, FR-009, FR-010]
+    requirements: [FR-004, FR-006, FR-009, FR-010, FR-012]
 contracts:
   - id: architecture.v1
     kind: json-schema
@@ -82,6 +82,7 @@ requirements:
   - FR-009
   - FR-010
   - FR-011
+  - FR-012
 informationArchitecture:
   - path: /
     title: Sintera

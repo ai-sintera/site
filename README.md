@@ -5,8 +5,9 @@ Public marketing site and product documentation for Sintera.
 The repository contains the T000 Spec-Driven Development baseline and the T001 static Astro
 foundation: a responsive branded shell, typed content collections, self-hosted fonts, canonical
 favicon/wordmark/Open Graph assets, and build/link/asset/browser checks. Reviewed public pages,
-documentation, CI, previews, and deployments remain planned in
-[`specs/001-site/tasks.md`](specs/001-site/tasks.md).
+documentation, previews, and deployments remain planned in
+[`specs/001-site/tasks.md`](specs/001-site/tasks.md). Pull request quality gates and static artifacts
+are documented in [`docs/ci.md`](docs/ci.md).
 
 ## Install and develop
 

@@ -104,9 +104,16 @@ uv run --no-project \
 ```
 
 Expected: `SDD validation passed` for 24 required artifacts and 19 brand assets, followed by all
-9 Python tests passing. The validator checks the manifest, required paths, extension state, SVG
-syntax, and PNG signatures/dimensions. Tests use temporary repository copies and never modify the
-checkout.
+18 Python tests passing. The validator checks the manifest, required paths, extension state, SVG
+syntax, and PNG signatures/dimensions. Workflow tests cover immutable Action pins, locked commands,
+artifact provenance, summaries, and all 16 aggregate-result combinations. Tests use temporary
+repository copies and never modify the checkout.
+
+## Reproduce pull request CI
+
+The exact job gates, artifact naming, summaries, branch-rule inspection, and rollback procedure are in
+[`docs/ci.md`](../../docs/ci.md). The required GitHub context is `Required PR checks`; local success is
+not a substitute for the remote result.
 
 ## Verify a clean exported checkout
 

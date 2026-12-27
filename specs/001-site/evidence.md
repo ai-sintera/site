@@ -1,12 +1,13 @@
 # Evidence: Sintera Public Site MVP
 
 **Feature**: `001-site`
-**Candidate branch**: `feat/t001-scaffold-astro-site`
+**Candidate branch**: `ci/t002-pull-request`
 **Updated**: 2026-12-27
 
 This file records executed checks and observed results only. The exact candidate SHA is supplied by
 Git and the pull request; embedding a self-referential SHA in the same commit is intentionally
-avoided. T002-T030 checks remain unrun until their components exist.
+avoided. T002 local checks are recorded below; its remote PR/artifact/ruleset evidence remains pending
+until execution. T003-T030 checks remain unrun until their components exist.
 
 ## T000 bootstrap and Spec Kit baseline
 
@@ -157,9 +158,62 @@ avoided. T002-T030 checks remain unrun until their components exist.
   Actions API reports `total_count: 0`. CI is therefore **not configured**, not pending and not
   passed. T002 owns project CI. No merge or deployment was performed.
 
+## T002 pull request CI local verification
+
+- **Test-first command**: `uv run --no-project --with 'PyYAML==6.0.5' --with
+  'jsonschema==4.26.0' python3 -m unittest discover -s tests -v` before creating the workflow.
+  **Expected failure**: `PullRequestWorkflowTests.setUpClass` raised `FileNotFoundError` for
+  `.github/workflows/ci.yml`; the new checks did not pass vacuously.
+- **Workflow regression suite**: the same command after implementation **passed 18/18 tests**.
+  Coverage includes immutable Action revisions, least privilege, locked Node/npm/uv/Python setup,
+  every required command, complete artifact settings, per-job summaries, all 16 aggregate result
+  combinations, additive FR-012 acceptance, and unknown FR-013 rejection.
+- **actionlint**: `rhysd/actionlint:1.7.12` with the repository mounted read-only **passed** after
+  correcting Markdown-backtick shell formatting. No workflow syntax, expression, or ShellCheck issue
+  remains.
+- **Locked site gates**: `npm ci` **passed**, installing 401 packages and auditing 402 entries;
+  `npm run format:check`, `npm run lint`, and `npm run typecheck` **passed** with 7 files and zero
+  diagnostics; `npm test` **passed 10/10** positive and intentionally broken static-output fixtures;
+  `npm run build` **passed** with one static page; `npm run check:site` **passed** with 1 HTML page,
+  5 internal links, 20 assets, and 1 stylesheet; `npm audit` reported **0 vulnerabilities**.
+- **Browser shell**: `npm run test:shell` **passed 8/8** desktop and 320-pixel checks using the
+  documented temporary host library/font configuration. The hosted workflow separately installs its
+  own locked Chromium and standard Ubuntu dependencies; no local machine path is present in CI.
+- **SDD**: `./scripts/validate-sdd.sh` **passed** for 24 required artifacts, 19 brand assets, and
+  architecture schema v1. ADR-002 records the backward-compatible FR-012 schema widening; the negative
+  suite still rejects FR-013.
+- **Supply chain/security inspection**: GitHub tag resolution matched every full Action commit in
+  `research.md`; license API inspection at those exact commits reported MIT for checkout, setup-node,
+  upload-artifact, and setup-uv. The official uv 0.13.15 Linux x86_64 release digest matched the
+  explicitly pinned SHA-256. Static tests reject provider secrets, `pull_request_target`, persisted
+  checkout credentials, and mutable Action tags.
+- **Clean export**: exporting the complete staged index into a new empty directory and running every
+  gate **passed** with Node 24.24.0, npm 11.21.3, and uv-selected Python 3.11.14. The export had no
+  working-tree `node_modules/`, `dist/`, or `.astro/`; it installed 401 packages, passed 10 Node, 18
+  Python, and 8 browser tests, produced the same static summary, validated 24 artifacts and 19 assets,
+  reported zero vulnerabilities, retained a clean Spec Kit integration, and passed actionlint through
+  a read-only mount.
+- **Remote verification**: **pending** at this local checkpoint. No remote pipeline, artifact, merge
+  block, or active ruleset result is claimed yet.
+
+## T002 defects found and corrected locally
+
+1. The architecture schema initially rejected FR-012 because its pattern stopped at FR-011. ADR-002
+   and an additive pattern update now accept FR-012 without weakening unknown-ID rejection; the full
+   validator and new FR-013 negative test pass.
+2. actionlint/ShellCheck initially rejected backtick command-substitution-looking Markdown in
+   single-quoted summary format strings. The formatting was removed and actionlint was rerun cleanly.
+3. A standalone Prettier check found YAML formatting drift because `format:check` initially omitted
+   `.github/workflows/`. That path was added to both format entrypoints, the workflow was formatted
+   with the locked Prettier, and the complete format and actionlint checks were repeated successfully.
+4. The first clean-export actionlint container could not traverse the temporary directory's `0700`
+   mode. This was a test-mount permission error, not a workflow failure; a new export with read/traverse
+   access for the container repeated every gate and finished successfully.
+
 ## Deferred quality and release gates
 
-- T002 pull-request CI and immutable artifact upload: **not-run**.
+- T002 remote pull-request checks, immutable artifact upload, and active merge-rule evidence:
+  **not-run at the local checkpoint**; local workflow tests and site gates above have passed.
 - T010/T020 reviewed public/docs pages and route-level accessibility/mobile matrices: **not-run**.
 - T003 preview availability and production credential/permission isolation: **not-run**.
 - T004 green-main deployment and rollback drill: **not-run**.

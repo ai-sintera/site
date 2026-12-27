@@ -75,22 +75,34 @@ verification. Only checked items have been executed.
 
 ### T002 — Add pull request CI
 
-- [ ] Create `.github/workflows/ci.yml` with least-privilege permissions.
-- [ ] Install dependencies from the locked package file.
-- [ ] Run formatting, lint, TypeScript, production build, internal links, and required assets.
-- [ ] Run `./scripts/validate-sdd.sh` and validator tests with the pinned bootstrap.
-- [ ] Upload the generated static site as a workflow artifact tied to the candidate SHA.
-- [ ] Require the workflow for pull-request merge using repository branch protection.
+- [ ] Create `.github/workflows/ci.yml` with least-privilege permissions and immutable Action pins.
+- [ ] Install Node 24.24.0, npm 11.21.3, and dependencies from `package-lock.json` with `npm ci`.
+- [ ] Run formatting, lint, TypeScript, Node/static-output negative fixtures, production build,
+      internal links, required assets, and Playwright desktop/320-pixel shell checks.
+- [ ] Run `./scripts/validate-sdd.sh` and all Python validator/workflow tests with pinned uv/Python.
+- [ ] Publish per-job failure summaries and upload `dist/` only after success as
+      `site-dist-<tested-build-SHA>` with a seven-day retention and artifact URL.
+- [ ] Exercise all 16 aggregate dependency-result combinations and require `Required PR checks` in
+      the active `main` ruleset with strict up-to-date checking.
+- [ ] Record the actual PR run, artifact provenance, merge-rule readback, and unexecuted deployment
+      gates in `evidence.md`.
 
-- **FR/SC:** FR-004, FR-006, FR-008, FR-009, FR-010 / SC-001, SC-002, SC-004
-- **Inputs:** T001 locked build and validation commands
-- **Paths:** `.github/workflows/ci.yml`, repository branch protection, `evidence.md`
+- **FR/SC:** FR-004, FR-006, FR-008, FR-012 / SC-001, SC-002, SC-004, SC-008
+- **Inputs:** T001 locked build and validation commands; issue #5 acceptance criteria
+- **Paths:** `.github/workflows/ci.yml`, `tests/test_ci_workflow.py`, `docs/ci.md`, `README.md`,
+  `package.json` (workflow formatting coverage), repository branch protection, and T002 updates under
+  `specs/001-site/`
 - **Depends on:** T001
 - **Owner:** Release maintainer
-- **Verification:** Open a test PR; confirm every required job runs, fails on an intentionally
-  broken fixture, and uploads an artifact only for the tested revision
+- **Verification:** Missing-workflow test-first failure; actionlint and static workflow tests; all
+  aggregate-result combinations; complete local and clean-export gates; a real PR with all three
+  checks (site, SDD, aggregate) successful plus a verified artifact; and an isolated intentionally
+  broken-fixture test PR proving the failed job, failed aggregate, and merge block before being closed
+  unmerged. Finish with artifact/ruleset API inspection.
 - **Acceptance:** A pull request cannot merge when lint, types, build, links, required assets,
-  or SDD validation fail. Branch-protection result must be linked in evidence.
+  browser-shell checks, or SDD validation fail. The final PR head has green required checks and a
+  downloadable artifact tied to its tested build SHA. Branch-protection evidence is linked in
+  `evidence.md`. No preview or production deployment is part of T002.
 
 ## Phase 3: Safe Delivery — User Story 4 (P4)
 
