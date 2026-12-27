@@ -210,4 +210,6 @@ verification. Only checked items have been executed.
 - [x] SC-001 positive validation and clean-checkout procedure are defined.
 - [x] SC-002 negative fixtures cover artifact, asset, manifest, and extension failures.
 - [x] SC-003 traceability and artifact review are available in `evidence.md`.
-- [ ] External PR checks are linked and successful (reported separately; no site CI exists until T002).
+- [x] External PR CI applicability reviewed: [PR #11](https://github.com/ai-sintera/site/pull/11)
+  reports no checks and the repository has zero Actions workflows before T002; this is explicitly
+  **CI not configured**, not a successful CI result.

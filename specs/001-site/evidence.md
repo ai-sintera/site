@@ -42,22 +42,26 @@ T001-T030 checks remain not run until their components exist.
 ## Clean-checkout validation
 
 - `git archive HEAD | tar -x -C <temporary-directory>`, followed by `./scripts/validate-sdd.sh`
-  and the unit-test command inside the export: **passed** on commit
-  `2287637dd6163a5c3e2d355bd06de52cb554269f` — validator accepted 24 artifacts and 14 assets;
-  all 9 tests passed. The same archive check is repeated on the final evidence commit and its
-  result is reported in the delivery summary.
+  and the unit-test command inside the export: **passed** on implementation commit
+  `2287637dd6163a5c3e2d355bd06de52cb554269f` and pre-publication evidence commit
+  `3b9dc6c9276c11f23deb77488a55114052f895f8` — each validator accepted 24 artifacts and 14
+  assets; all 9 tests passed in both exports. The same archive check is repeated after this
+  PR-metadata documentation update and the final result is reported in the delivery summary.
 - Requirement coverage: FR-001, FR-003, FR-004; SC-001, SC-002, SC-003.
 
 ## Publication and external CI
 
-- `git push -u origin chore/t000-spec-driven-workflow`: **failed** — GitHub HTTPS reported
-  `could not read Username for 'https://github.com'`; no credential helper or GitHub token is
-  configured. Existing SSH authentication was also checked and denied (`Permission denied
-  (publickey)`). No branch was published and no PR was created.
-- Existing PR lookup for `ai-sintera:chore/t000-spec-driven-workflow`: **passed** — GitHub API
-  returned an empty list before the push attempt.
-- External CI: **unavailable** — publication is blocked and no repository workflow exists before
-  T002. This is not recorded as a successful or completed CI run.
+- Initial unauthenticated push: **failed** as recorded in commit `3b9dc6c`; GitHub credentials
+  were subsequently configured by the user for `nkz-soft`.
+- `gh auth setup-git && git push -u origin chore/t000-spec-driven-workflow`: **passed** —
+  the branch was published to `ai-sintera/site`.
+- Existing PR lookup before creation: **passed** — GitHub returned an empty list, so no duplicate
+  was created.
+- `gh pr create`: **passed** — [PR #11](https://github.com/ai-sintera/site/pull/11) is open,
+  non-draft, with merge state `CLEAN`. It has not been merged.
+- `gh pr checks 11`: **no checks reported**. `statusCheckRollup` is empty and the repository
+  Actions workflow count is zero. CI is therefore **not configured**, not pending and not passed.
+  T002 owns project CI. No external check is represented as successful.
 
 ## Build and static site checks
 
