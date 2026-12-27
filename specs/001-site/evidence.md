@@ -131,9 +131,18 @@ avoided. T002-T030 checks remain unrun until their components exist.
 
 ## T001 clean-checkout validation
 
-- Git archive followed by `npm ci`, `npm run build`, `npm run check:site`,
-  `./scripts/validate-sdd.sh`, and the Python tests: **not-run** until the first candidate commit
-  exists. The executed result and commit SHA will be added before publication.
+- `git archive HEAD | tar -x -C <temporary-directory>` followed by `npm ci`, formatting, lint,
+  `astro check`, Node tests, `npm run build`, `npm run check:site`, `./scripts/validate-sdd.sh`,
+  the Python tests, `npm audit`, and the Playwright suite: **passed** on implementation commit
+  `c0684c0328b511d9b170664cf06cfa64d409e28e`. The exported checkout installed 401 packages,
+  produced the same static summary (1 page, 5 internal links, 20 assets, 1 stylesheet), accepted
+  24 artifacts and 19 brand assets, reported zero vulnerabilities, and passed 10 Node, 9 Python,
+  and 8 desktop/mobile browser checks.
+- The archive is `/tmp/sintera-t001-archive.xUKvlj` on the validation host; it is machine-local
+  evidence and not committed. The archive check is repeated after this evidence update and the
+  final result is reported in the delivery summary.
+- Requirement coverage: FR-001, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008; SC-001, SC-002,
+  and the T001 contribution to SC-003. SC-004 and SC-007 remain deferred.
 
 ## T001 publication and external CI
 
