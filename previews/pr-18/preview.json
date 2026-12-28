@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "prNumber": 18,
+  "sourceRevision": "4b39b141b48e40eb139d2f06b1ce7a6fb55ae533",
+  "buildRevision": "93cd3f20fe910782945ea67d5d071026a4109f3d",
+  "artifactId": 18034394173,
+  "artifactSha256": "08def8bb90a271bb254c453156599fecdab3fb5940442c20534ee3f1dde6c79b",
+  "artifactTreeSha256": "fb5f453d7aacaa2d3b03c5960fc8d32e8c0243f70660ff604a3a859427867d45",
+  "builtAtUtc": "2026-12-28T08:56:08.000Z",
+  "preparedAtUtc": "2026-12-28T08:58:02.232Z",
+  "expiresAtUtc": "2027-01-27T08:58:02.232Z",
+  "previewUrl": "https://ai-sintera.github.io/site/previews/pr-18/"
+}
