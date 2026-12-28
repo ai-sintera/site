@@ -390,17 +390,56 @@ their components exist.
   main production revision.
 - Final evidence/status updates run the complete PR workflow again; their run IDs are reported in the
   delivery summary rather than assumed successful in this self-referential commit.
-- No merge, Cloudflare project creation, credential setup, live production deployment, public production
-  smoke check, provider rollback, or automatic default-branch `workflow_run` activation was performed.
-  These remain **not-run** pending provider setup and separate explicit authorization. Local fixtures and
-  an ordinary PR run do not satisfy live SC-006 or T004.10.
+- At the initial PR stage, no merge, Cloudflare project creation, credential setup, live production
+  deployment, public production smoke check, or provider rollback was performed. The later observed
+  automatic production activation is recorded below; its publish job remains waiting for approval. Live
+  operations remain **not-run** pending provider setup and separate explicit authorization. Local fixtures,
+  automatic resolution/preparation, and an ordinary PR run do not satisfy live SC-006 or T004.10.
+
+## Post-merge integration and automatic trigger evidence
+
+- Integration [PR #17](https://github.com/ai-sintera/site/pull/17) merged at `2026-12-28T08:46:13Z` as
+  `c136985b60ef6a7bf12a70ac3f64cb99dde15cc3`, which is the observed `main` HEAD. Its tree contains the
+  T002 `ci.yml`, T003 `preview.yml`, and T004 `deploy.yml`; all three workflows are registered and active.
+- Automatic main-push [CI run 52259582337](https://github.com/ai-sintera/site/actions/runs/52259582337)
+  passed site quality/build, SDD validation, and `Required PR checks` for `c136985`. Artifact `18036175427`
+  is exactly `site-dist-c136985b60ef6a7bf12a70ac3f64cb99dde15cc3`, unexpired with digest
+  `sha256:4673f2bf50513b341f681d05e75db4aab4bd2d263aeb4e9447194b640a029ece`.
+- The automatic PR-close [Preview run 52259582874](https://github.com/ai-sintera/site/actions/runs/52259582874)
+  succeeded after the integration merge, proving the registered close-trigger cleanup path without a manual
+  dispatch.
+- Automatic production [run 52259763780](https://github.com/ai-sintera/site/actions/runs/52259763780)
+  successfully resolved the current green `c136985` main run and exact artifact, then completed locked,
+  read-only handoff validation/upload. The protected publish job is **waiting for required reviewer
+  approval**. No approval was given, no provider credential exists, and no live deployment or rollback was
+  performed.
+- The same main-push CI also exposed an integration defect in the older preview trigger: automatic
+  [Preview run 52259763819](https://github.com/ai-sintera/site/actions/runs/52259763819) failed with
+  `Source CI run did not originate from a PR`. [PR #18](https://github.com/ai-sintera/site/pull/18) adds
+  the event-type guard `github.event.workflow_run.event == 'pull_request'`, preserving fork-main PRs while
+  skipping main-push CI. A branch-name exclusion was deliberately rejected. The new regression assertion
+  failed before the change and passed afterward.
+- Fix commit `4b39b141b48e40eb139d2f06b1ce7a6fb55ae533` passed the complete clean-export suite:
+  formatting, lint, types, 31 Node tests, build/static validation, zero-vulnerability audit, SDD, 35 Python
+  tests under Python 3.11.14, actionlint, and 8 browser checks. PR #18 then passed its three required checks.
+- After that green PR CI, GitHub automatically created
+  [Preview run 52261258467](https://github.com/ai-sintera/site/actions/runs/52261258467) without manual
+  dispatch. Resolve, preparation, publication, HTTPS revision verification, and PR reporting all passed.
+  The PR head `4b39b14` received a successful `Preview deployment` check and one marker comment.
+- The live automatic preview `https://ai-sintera.github.io/site/previews/pr-18/` reported source
+  `4b39b141b48e40eb139d2f06b1ce7a6fb55ae533`, build `93cd3f20fe910782945ea67d5d071026a4109f3d`, artifact
+  `18034394173`, and digest `08def8bb90a271bb254c453156599fecdab3fb5940442c20534ee3f1dde6c79b`.
+  `PREVIEW_URL=https://ai-sintera.github.io/site/previews/pr-18/ npm run test:preview` passed **8/8**
+  desktop/320-pixel checks in the locked Playwright container. This proves the automatic default-branch PR
+  preview path; it is not production evidence.
 
 ## Deferred quality and release gates
 
 - T010/T020 reviewed public/docs pages and route-level accessibility/mobile matrices: **not-run**.
-- T003 automatic default-branch `workflow_run` activation: **not-run before merge** by platform design;
-  the exact hosted workflow passed through the disclosed disposable dispatch harness.
-- T004 green-main deployment and rollback drill: **not-run**.
+- T003 automatic default-branch `workflow_run` activation: **passed post-merge** through automatic run
+  52261258467 and the live PR #18 preview; close-trigger cleanup also passed in run 52259582874.
+- T004 automatic production resolver/preparation: **passed** in run 52259763780. Reviewer-approved live
+  deployment, public production verification, and rollback drill: **not-run**.
 - T030 production origin, final SEO/social metadata, complete accessibility review, privacy policy,
   and privacy-gated analytics decision: **not-run**. T001 itself introduces no analytics.
 
@@ -409,8 +448,8 @@ their components exist.
 - T001 is a branded technical shell, not the reviewed public landing page or documentation set.
 - Canonical and `og:url` tags are omitted until T030 supplies a production origin. The current
   Open Graph image uses `/brand/png/social-card.png` as a root-relative default.
-- The local host needed a temporary extracted Chromium runtime; hosted T002 CI independently installed
-  its own standard Ubuntu dependencies and passed the browser suite without those local paths.
+- Local browser checks use the official locked Playwright container with its standard Chromium libraries;
+  hosted T002 CI independently installs its own Ubuntu dependencies and passes the same suite.
 - GitHub Pages is selected and tested only for previews on `gh-pages`. ADR-004 selects independent
   Cloudflare Pages production and the GitHub `production` reviewer/main protection is configured, but the
   Cloudflare project/credentials, provider URL, custom domain, live deployment, and rollback remain
