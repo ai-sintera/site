@@ -95,11 +95,35 @@ Generated output has no source imports and is never version controlled.
 | `Release.target` | `preview` or `production` |
 | `Release.checks` | Required successful checks pinned to `revision` |
 | `Release.previous` | Previous successful production release; nullable only for initial release |
-| `Release.metadata` | Public source SHA and deployment timestamp; no credentials |
+| `Release.metadata` | Public source SHA, artifact digest, and deployment timestamp; no credentials |
 
 State transition: `building -> verified -> deployed -> superseded`; any failed check moves to
-`rejected`. `verified -> deployed` is permitted for production only on `main`. Rollback creates
-a deployment of `Release.previous` or its immutable artifact; it does not rewrite Git history.
+`rejected`. `verified -> deployed` is permitted for production only on `main`. Rollback selects the
+immediate previous successful immutable provider deployment relative to the current canonical release;
+it does not rewrite Git history, rebuild source, or delete newer provider history. Repeating rollback
+for an already-canonical target is a verified no-op.
+
+## Public Release Metadata
+
+`release.json` is generated immediately before a production upload and restored unchanged with its
+immutable provider deployment during rollback. Its closed schema is
+[`contracts/production-release.schema.json`](contracts/production-release.schema.json).
+
+| Field | Rule |
+|---|---|
+| `schemaVersion` | Exact integer `1` |
+| `sourceRevision` | Current protected `main` commit, full 40-character lowercase SHA |
+| `buildRevision` | Same successful CI run head; must equal `sourceRevision` for production |
+| `artifactId` | Positive GitHub artifact ID from that exact run |
+| `artifactSha256` | Lowercase 64-character digest reported by the source artifact API |
+| `artifactTreeSha256` | Lowercase 64-character deterministic hash of validated static paths and bytes |
+| `builtAtUtc` | Valid ISO timestamp for the successful source CI run |
+| `deployedAtUtc` | Valid ISO timestamp generated after approval and immediately before publication |
+
+No additional fields are allowed. Validation rejects missing/malformed provenance, a pre-existing or
+forged `release.json`, tree drift, unsafe files, sensitive values, non-HTTPS production URLs, and public
+metadata that differs from the expected deployment. Rollback compares the target provider commit and its
+public immutable metadata before mutation, then compares the production URL with the same metadata.
 
 ## Evidence Record
 

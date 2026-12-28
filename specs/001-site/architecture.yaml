@@ -33,7 +33,7 @@ modules:
     requirements: [FR-004, FR-008]
   - path: deploy/
     status: existing
-    purpose: GitHub Pages preview preparation, reporting, and cleanup; production remains planned
+    purpose: GitHub Pages preview preparation/reporting/cleanup and protected Cloudflare production release/rollback helpers
     owner: release maintainer
     mayImport: [scripts/, dist/]
     requirements: [FR-007, FR-009, FR-010]
@@ -45,7 +45,7 @@ modules:
     requirements: [FR-009, FR-010, FR-012]
   - path: .github/workflows/
     status: existing
-    purpose: Fail-closed pull request checks, artifact-bound previews, and later protected deployment
+    purpose: Fail-closed pull request and main CI, artifact-bound previews, and protected production deployment
     owner: release maintainer
     mayImport: [scripts/, deploy/, dist/]
     requirements: [FR-004, FR-006, FR-009, FR-010, FR-012]
@@ -70,6 +70,11 @@ contracts:
     status: existing
     path: specs/001-site/contracts/static-deployment.yaml
     requirements: [FR-009, FR-010]
+  - id: production-release.v1
+    kind: json-schema
+    status: existing
+    path: specs/001-site/contracts/production-release.schema.json
+    requirements: [FR-007, FR-010]
 requirements:
   - FR-001
   - FR-002

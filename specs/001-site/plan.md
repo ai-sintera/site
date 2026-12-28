@@ -1,6 +1,6 @@
 # Implementation Plan: Sintera Public Site MVP
 
-**Branch**: `feat/t003-preview-deployment` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
+**Branch**: `feat/t004-production-deployment` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
 ## Summary
 
@@ -12,8 +12,9 @@ collections, canonical favicon/wordmark/Open Graph assets, self-hosted fonts, an
 build/static-output/browser checks. T002 adds fail-closed pull request quality jobs, revision-labelled
 static artifacts, actionable summaries, and branch-rule enforcement. T003 adds isolated per-PR GitHub
 Pages directories fed only by successful T002 artifacts, with visible failure checks and automatic
-cleanup. Later tasks add reviewed public content, documentation, independently protected production
-deployment, and final release quality without changing the agreed scope.
+cleanup. T004 adds a complete green-main CI trigger, independent protected Cloudflare Pages production,
+public release provenance, and idempotent previous-deployment rollback. Reviewed public content,
+documentation, and final release quality remain later tasks without changing the agreed scope.
 
 ## Technical Context
 
@@ -31,10 +32,17 @@ deployment, and final release quality without changing the agreed scope.
 - **Preview automation (T003)**: commit-pinned download-artifact 8.0.1; a read-only resolver/preparer,
   an isolated `gh-pages` publisher, a check/comment reporter, and retry-safe close/scheduled cleanup.
   No external provider credentials, analytics, production environment, or production workflow are added.
+- **Production automation (T004)**: `main` push CI plus a default-branch `workflow_run`/manual-dispatch
+  deployment workflow; read-only resolve/preparation and protected publish/rollback jobs. Cloudflare
+  wrangler-action 4.1.3 at commit `953926a2e2182532811c01a25e53647d93bf07c0` and locked Wrangler
+  4.177.0 upload only the tested static handoff. Production secrets are environment-scoped and absent
+  from CI, preview, resolution, and preparation.
 - **Storage**: Git-versioned Markdown, YAML, JSON, SVG, and PNG; public preview files and non-sensitive
-  revision metadata on the orphan `gh-pages` branch; no runtime database.
-- **Target**: Preview-only GitHub Pages project site selected by ADR-003; production provider and
-  protected production environment remain deferred to T004.
+  revision metadata on the orphan `gh-pages` branch; independent immutable Cloudflare production
+  deployments and public `release.json`; no runtime database.
+- **Target**: Preview-only GitHub Pages project site selected by ADR-003 and independent Cloudflare Pages
+  production selected by ADR-004. The initial production URL is its provider origin; custom domains and
+  canonical metadata remain T030 work.
 - **Scope**: T000 delivers no visitor-facing pages and makes no build, accessibility-test,
   preview, deployment, or rollback claims.
 
@@ -45,7 +53,7 @@ deployment, and final release quality without changing the agreed scope.
 | Accurate, owned content | PASS | PASS for T001 | Draft collections retain source/role/revision metadata; T010/T020 routes remain planned |
 | Accessible by default | PASS for design | PASS for T001 shell | Landmarks, a11y lint, keyboard/reduced-motion/browser checks, screenshots, and contrast measurements |
 | Privacy before measurement | PASS | PASS for T001 | No analytics, embeds, remote assets, or Astro telemetry in npm entry points |
-| Reproducible, gated releases | PASS for design | PASS for T002 | Exact runtime/Action pins, locked installs, fail-closed required check, and same-run revision-labelled artifacts |
+| Reproducible, gated releases | PASS for design | PASS for T004 design; live gates pending | Current-main/same-run CI binding, protected environment, immutable provider history, public provenance, and idempotent rollback |
 | Canonical, traceable assets | PASS | PASS for T001 | 19 required SVG/PNG assets, documented ownership/alt text, and canonical `png/social-card.png` provenance |
 
 No violation or complexity exception is required. Deployment and reviewed public-route gates are
@@ -62,14 +70,21 @@ not marked as executed until their implementation tasks; T001 records only its a
 .claude/skills/                    # Generated Claude Spec Kit skills
 docs/bootstrap.md
 docs/ci.md                         # T002 local/remote verification and rollback
-.github/workflows/ci.yml           # T002 site, SDD, and aggregate required checks
+docs/previews.md                   # T003 preview trust boundary and operations
+docs/release.md                    # T004 production configuration, verification, and rollback
+.github/workflows/ci.yml           # T002 PR gates plus T004 identical main-push gates
+.github/workflows/preview.yml      # T003 artifact-bound previews
+.github/workflows/deploy.yml       # T004 protected production and rollback
 scripts/validate-sdd.sh
 scripts/validate_sdd.py
 tests/test_validate_sdd.py
-tests/test_ci_workflow.py           # T002 workflow and aggregate-result regressions
+tests/test_ci_workflow.py           # T002/T004 CI workflow and aggregate-result regressions
+tests/test_preview_workflow.py      # T003 preview workflow regressions
+tests/test_deploy_workflow.py       # T004 production workflow regressions
+tests/production-deployment.test.mjs # T004 resolver, artifact, provider, and rollback fixtures
 src/                               # Existing static Astro source (T001)
 public/brand/                      # Existing canonical assets
-deploy/                            # Planned in T003/T004
+deploy/                            # T003 previews plus T004 production helpers
 dist/                              # Generated by T001 build; ignored
 specs/001-site/
   spec.md
@@ -85,6 +100,8 @@ specs/001-site/
   decisions/
     ADR-001.md
     ADR-002.md                        # T002 additive FR-012 schema/traceability decision
+    ADR-003.md                        # T003 preview-only provider and isolation decision
+    ADR-004.md                        # T004 independent production provider and rollback decision
 ```
 
 The machine-readable source of these boundaries is `architecture.yaml`, validated by
@@ -125,8 +142,9 @@ Space Grotesk, Inter, and IBM Plex Mono are locked, self-hosted Fontsource depen
 than runtime third-party requests.
 
 Deployment consumes `dist/` and follows `contracts/static-deployment.yaml`. T002 runs required
-checks; T003 adds per-PR previews without production privileges; T004 protects `main`, records
-source SHA/artifact metadata, and drills restoration of the previous successful artifact.
+checks; T003 adds per-PR previews without production privileges; T004 runs the identical full CI workflow
+for `main`, protects Cloudflare production through an approved environment, records source/artifact/tree
+hashes and timestamps, and drills restoration of the previous successful provider deployment.
 
 ### T003 preview provider and trust boundary
 
@@ -166,6 +184,43 @@ is idempotent and fails visibly on API, Git, or Pages errors. Prepared workflow 
 one day; that does not replace hosted-preview cleanup. Rollback disables the preview workflow/Pages
 source and removes only preview directories without changing `main`, production, or the T002 CI gate.
 
+### T004 production provider and release boundary
+
+ADR-004 selects Cloudflare Pages Direct Upload with a `main` production branch and no automatic Git
+builds. `ci.yml` gains an identical `push` trigger for `main`; every successful main run therefore has the
+same site, SDD, aggregate, browser, and artifact evidence as a pull request. `deploy.yml` reacts to the
+completed workflow or accepts an explicit source run ID. Its resolver requires a successful `push` run,
+current `main` head, three individually successful required jobs, and one same-run digest-labelled
+artifact. It never treats `GITHUB_SHA` from the follow-on's default-branch ref as the source revision.
+
+Read-only preparation downloads the selected artifact with digest verification, rejects symlinks/unsafe
+paths, validates the static site, computes a deterministic tree hash, and uploads a one-day handoff.
+Only the publish/rollback jobs reference the `production` environment, which has reviewer and `main`-only
+branch protection. The publish job repeats static validation, rechecks `main` after approval, adds
+`release.json` with source/build SHA, artifact ID/SHA-256/tree SHA-256, CI build time, and deployment time,
+and uploads through locked Wrangler. It does not rebuild or adapt the static site.
+
+The provider mutation concurrency group is `site-production` with cancellation disabled. Before upload,
+the current canonical production ID is recorded as the rollback target. After upload, provider stage,
+commit metadata, canonical deployment, public metadata, and desktop/320-pixel browser checks must all
+agree. The job writes the exact rollback target and public URL to its Step Summary without provider
+secrets.
+
+Rollback dispatch requires that recorded target ID. The protected job reads the project and all production
+deployments. An already-canonical requested target is a verification-only no-op. For any other target it
+requires the target to be the immediate earlier successful deployment relative to the current canonical
+release, validates its immutable public metadata, invokes the rollback API, and repeats canonical,
+public provenance, and browser checks. The no-op path skips predecessor selection and mutation but retains
+metadata/browser verification, making retries idempotent. Missing predecessors, ambiguous timestamps,
+ineligible targets, and provider/API failures stop visibly without rebuilding or selecting a fallback
+release.
+
+The workflow uses trusted default-branch automation only and never executes artifact contents. No provider
+credential is available during resolution/preparation. Before the new workflow reaches `main`, automatic
+activation and direct dispatch are not claimed; a disposable registered-path harness may exercise refusal
+without a production environment or secrets. Live release and rollback require separate explicit
+authorization and actual Cloudflare configuration.
+
 ## Contracts and Data
 
 - `architecture.schema.json` uses JSON Schema draft 2020-12 and fails unknown schema versions.
@@ -173,8 +228,12 @@ source and removes only preview directories without changing `main`, production,
 - `sintera-sdd-extension.yaml` defines installation, integrity, trust, compatibility, and rollback
   for the shared package; its current `external` state must match an empty installed registry.
 - `static-deployment.yaml` defines the static artifact and release safety boundary.
+- `production-release.schema.json` defines the closed public `release.json` provenance contract: exact
+  source/build revisions, artifact and tree digests, build/deployment timestamps, and no additional fields.
 - `architecture.schema.json` additively accepts FR-012 for T002; ADR-002 records why this is
   backward-compatible, requires no migration, and does not weaken unknown-requirement rejection.
+- ADR-004 records the additive T004 production contract and provider metadata fields. Existing preview
+  artifacts and routes require no migration; the new release metadata is generated at publication time.
 
 No migration is needed for T000 because there is no deployed data or existing public contract.
 T001 likewise introduces no runtime data migration and does not change the JSON Schema contracts;
@@ -191,9 +250,11 @@ require an ADR and repeated affected tests.
 3. **T002 (completed)**: add locked pull-request CI for formatting, lint, types, unit/static-output
    and browser-shell tests, build, links, assets, SDD, summaries, and artifact upload. The site and SDD
    jobs feed one fail-closed `Required PR checks` context required on `main`.
-4. **T003 (this change)**: add artifact-bound isolated PR previews, URL/check reporting, retention,
+4. **T003 (completed)**: add artifact-bound isolated PR previews, URL/check reporting, retention,
    cleanup, and live security/availability evidence without implementing production delivery.
-5. **T004**: add protected green-main production deployment, metadata, and tested rollback.
+5. **T004 (this change)**: add protected green-main production deployment, public provenance, and an
+   idempotent tested rollback path. Local and PR checks may complete before separately authorized live
+   deployment evidence; neither is represented as the other.
 6. **T010/T020**: publish core pages and documentation with ownership and source provenance.
 7. **T030**: complete domain, SEO, accessibility, mobile, and privacy-gated analytics work.
 
@@ -240,6 +301,24 @@ Although original numeric IDs do not express chronological order exactly, depend
 - **T003 isolation inspection**: record job permissions, absence of repository/provider secrets and a
   production environment, protected `main` ruleset readback, and `git push --dry-run` rejection for
   `main` from the preview publisher if GitHub reports it accurately. Never execute a production deploy.
+- **T004 local and workflow fixtures**: observe missing-workflow/helper failures before implementation;
+  exercise failed/cancelled/non-main/stale runs, missing required jobs, missing/duplicate/expired/wrong
+  artifacts, unsafe files, forged/reused metadata, provider stages/commit mismatches, pagination, previous
+  deployment selection, ambiguous timestamps, absent predecessors, rollback target mismatches, and
+  idempotent already-canonical rollback. Parse/actionlint both workflows and verify every Action pin,
+  least-privilege job, environment boundary, and exact same-run download.
+- **T004 environment inspection**: read back required-reviewer and `main`-only production branch policy;
+  list secret/variable names without exposing values; confirm preview/CI have no production values. A
+  configured environment without a provider token is not evidence of a successful deployment.
+- **T004 hosted refusal and pull request**: require all ordinary PR checks on the implementation head. If
+  a registered-path harness is used, demonstrate wrong-event/non-main refusal before the environment and
+  clearly disclose the harness. Never substitute it for automatic `workflow_run` activation or live
+  deployment.
+- **T004 authorized live release and rollback**: after maintainer setup and separate authorization,
+  require two green current-main deployments with matching public source/artifact/tree/timestamp metadata
+  and browser checks. Roll back to the recorded previous canonical ID, verify its original metadata and
+  public browser behavior, then repeat the same target to prove no-op idempotence. Record provider and
+  workflow run links; unavailable credentials or authorization leave these checks not-run.
 - **Later tasks**: execute CI/preview/deploy/rollback gates only when their components exist.
   Record pending checks as not run.
 
@@ -267,12 +346,26 @@ the exact same jobs without claiming automatic activation or direct registration
 source, or revert `preview.yml` without changing the required CI check or any production target. T004
 must not reinterpret the preview site as production.
 
+T004 adds the `main` CI trigger and independent production configuration without changing the required
+check name or preview branch. Source rollback reverts `deploy.yml`, production helpers/docs/contracts,
+the new Action/Wrangler pins, and the `main` trigger together while preserving the reviewed PR gate. An
+operational production rollback instead uses the provider's previous successful immutable deployment;
+it never rewrites `main` or removes newer provider history. Disabling the production workflow stops new
+releases but does not revert content already live. Removing the Cloudflare project or token is an
+external destructive operation and is not part of routine rollback.
+
+Before live use, a maintainer creates the Cloudflare project with production branch `main`, stores the
+scoped token/account ID and non-secret project/URL values only in `production`, and separately authorizes
+the release drill. The first deployment has no rollback predecessor and must be recorded as such; the
+second establishes the tested rollback path. Missing setup or authorization blocks live acceptance, not
+local implementation tests.
+
 | Risk | Mitigation |
 |---|---|
 | `uv` downloads validator packages on an uncached machine | Versions are exact; dependency setup failure is explicit and blocks acceptance |
 | Generated brand assets drift from their sources | Pinned generator and font dependencies, deterministic hash comparison, required inventory, and visual smoke checks |
 | Upstream documents are proposed rather than shipped | Route status remains planned and source/provenance rules prohibit overclaiming |
-| Production provider remains unselected | T003 selects only preview hosting; T004 remains blocked for production acceptance until its own ADR |
+| Production provider lacks configured credentials or live authorization | ADR-004 selects Cloudflare independently; protected-environment setup and live checks remain explicit blockers rather than assumed passes |
 | Preview workflow token is used outside its intended branch | Write credentials exist only in publish/cleanup jobs; PR code is never executed there; `main` ruleset readback and dry-run inspection test the barrier |
 | An old or foreign artifact is deployed | Resolve exactly one same-run revision-labelled artifact, use digest-error download, and recheck PR head immediately before publish |
 | Root-relative assets escape the PR subdirectory | Rewrite and unit-test HTML/CSS references, validate before transformation, and smoke-test the real HTTPS preview |
@@ -282,6 +375,12 @@ must not reinterpret the preview site as production.
 | Required context and workflow drift apart | Regression tests fix the aggregate name and dependencies; live ruleset readback is mandatory evidence |
 | Artifact is mistaken for a deployed or differently tested revision | Upload only after all site steps succeed, name it with `github.sha`, record PR head/build revision, and bind preview deployment to that exact run/artifact |
 | Hosted browser dependencies differ from the local minimal host | Install the locked Playwright Chromium with standard Ubuntu dependencies in CI; retain local and remote evidence separately |
+| A stale green run publishes after `main` advances | Require current-head equality during resolve and immediately after environment approval; serialize provider mutations and fail later stale runs |
+| CI artifacts expire before rollback | Roll back Cloudflare's retained successful immutable deployment, not the seven-day GitHub artifact; public metadata preserves provenance |
+| Rollback retry restores an additional older version | Require the recorded previous target and treat an already-canonical target as a no-op with verification |
+| Provider list ordering or equal timestamps selects the wrong predecessor | Fetch every page, sort successful production deployments by creation time, and reject ambiguous predecessor timestamps |
+| Provider upload succeeds but verification times out | Fail visibly, retain the recorded target, and rerun the same operation; never claim success until canonical/public metadata agrees |
+| Deployment secrets leak into logs or public metadata | Expose them only to specific protected provider steps, use a closed metadata schema, and test sensitive-field/query absence |
 
 ## Complexity Tracking
 

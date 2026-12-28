@@ -2,13 +2,14 @@
 
 Public marketing site and product documentation for Sintera.
 
-The repository contains the T000 Spec-Driven Development baseline and the T001 static Astro
-foundation: a responsive branded shell, typed content collections, self-hosted fonts, canonical
-favicon/wordmark/Open Graph assets, and build/link/asset/browser checks. Reviewed public pages,
-documentation, and production deployment remain planned in
-[`specs/001-site/tasks.md`](specs/001-site/tasks.md). Pull request quality gates and static artifacts
-are documented in [`docs/ci.md`](docs/ci.md); artifact-bound temporary previews, retention, cleanup,
-and the production-isolation boundary are documented in [`docs/previews.md`](docs/previews.md).
+The repository contains the T000 Spec-Driven Development baseline, T001 static Astro foundation,
+T002 pull request CI, T003 artifact-bound previews, and T004 protected production automation. Reviewed
+public pages and documentation remain planned in [`specs/001-site/tasks.md`](specs/001-site/tasks.md).
+Pull request quality gates and static artifacts are documented in [`docs/ci.md`](docs/ci.md); temporary
+preview retention, cleanup, and isolation are documented in [`docs/previews.md`](docs/previews.md).
+Cloudflare production setup, public provenance, and previous-deployment rollback are documented in
+[`docs/release.md`](docs/release.md). Live production operations require protected-environment
+credentials and separate explicit authorization; their evidence is not inferred from local checks.
 
 ## Install and develop
 

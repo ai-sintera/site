@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.sintera.dev/site/production-release.schema.json",
+  "title": "Sintera public production release metadata",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "sourceRevision",
+    "buildRevision",
+    "artifactId",
+    "artifactSha256",
+    "artifactTreeSha256",
+    "builtAtUtc",
+    "deployedAtUtc"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sourceRevision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "buildRevision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "artifactId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "artifactSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifactTreeSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "builtAtUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deployedAtUtc": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

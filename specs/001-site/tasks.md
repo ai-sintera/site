@@ -2,7 +2,7 @@
 
 **Feature:** `001-site`
 **Source of process:** Sintera Spec-Driven workflow and this repository's Spec Kit 1.5.1 setup
-**Status:** T000-T003 complete; remaining tasks proposed
+**Status:** T000-T003 complete; T004 implementation under review; remaining tasks and live T004.10 proposed
 **Requirements:** [`spec.md`](spec.md) | **Design:** [`plan.md`](plan.md)
 
 Task IDs T000-T030 are stable roadmap identifiers, not sequential Spec Kit task numbers.
@@ -149,11 +149,54 @@ verification. Only checked items have been executed.
 
 ### T004 — Add production deployment
 
-- [ ] Create `.github/workflows/deploy.yml` for `main` and select the provider through an ADR.
-- [ ] Configure protected production environment and least-privilege credentials.
-- [ ] Require the full green CI result for the same immutable commit.
-- [ ] Publish source commit SHA, artifact hash, and deployment timestamp without secrets.
-- [ ] Document and execute rollback to the previous successful immutable deployment.
+- [x] T004.1 [US4] Add test-first missing-workflow/helper failures and negative production fixtures in
+      `tests/test_deploy_workflow.py`, `tests/production-deployment.test.mjs`, and
+      `tests/test_ci_workflow.py`; cover failed/cancelled/non-main/stale runs, missing required jobs,
+      missing/duplicate/expired/wrong artifacts, unsafe files, provenance mismatches, and all rollback
+      refusal/idempotence cases before implementation.
+- [x] T004.2 [US4] Extend `.github/workflows/ci.yml` and `docs/ci.md` so the complete locked site, SDD,
+      aggregate, browser, summary, and same-SHA artifact workflow also runs for pushes to `main`, with
+      push-safe revision summaries and no deployment credential.
+- [x] T004.3 [US4] Implement current-main/same-run resolution in `deploy/resolve-production.mjs` and
+      `deploy/production-lib.mjs`, citing `data-model.md` fields `Release.target` and `Release.checks`;
+      require successful source-run, site, SDD, and aggregate results plus exactly one digest-labelled
+      artifact before any production environment access.
+- [x] T004.4 [US4] Implement byte-for-byte artifact preparation, safe-file/tree validation, and post-approval
+      `release.json` finalization in `deploy/prepare-production.mjs` and
+      `deploy/finalize-production.mjs`, enforcing `data-model.md` fields `Release.revision`,
+      `Release.artifactHash`, `Release.metadata`, `Public Release Metadata.schemaVersion`,
+      `Public Release Metadata.sourceRevision`, `Public Release Metadata.buildRevision`,
+      `Public Release Metadata.artifactId`, `Public Release Metadata.artifactSha256`,
+      `Public Release Metadata.artifactTreeSha256`, `Public Release Metadata.builtAtUtc`, and
+      `Public Release Metadata.deployedAtUtc` through
+      `specs/001-site/contracts/production-release.schema.json`.
+- [x] T004.5 [US4] Create `.github/workflows/deploy.yml` and protected provider helpers in `deploy/` with
+      commit-pinned Cloudflare wrangler-action, locked Wrangler in `package.json`/`package-lock.json`,
+      environment-only credentials, post-approval main recheck, serialized publication, provider/canonical
+      verification, exact public HTTPS metadata checks, and desktop/320-pixel smoke checks.
+- [x] T004.6 [US4] Implement `deploy/rollback-production.mjs` and
+      `deploy/verify-public-release.mjs`, citing `data-model.md` field `Release.previous`: first accept
+      an already-canonical requested target as a verification-only no-op; for every other target require
+      the recorded immediate previous successful production deployment, reject missing/ambiguous/ineligible
+      targets, validate immutable metadata before mutation, and verify canonical/public state afterward.
+- [x] T004.7 [US4] Configure and read back the `production` environment's required reviewer and main-only
+      deployment branch policy; document scoped Cloudflare setup and credential names without values in
+      `docs/release.md` and `specs/001-site/decisions/ADR-004.md`. Do not create or use a live credential
+      without maintainer setup and separate deployment authorization.
+- [x] T004.8 [US4] Complete T004 traceability in `README.md`, `specs/001-site/spec.md`, `plan.md`,
+      `research.md`, `data-model.md`, `architecture.yaml`, `quickstart.md`, `contracts/`, and checklists,
+      preserving the T003 preview-only `gh-pages` prohibition and distinguishing local fixtures from live
+      evidence.
+- [x] T004.9 [US4] Run formatting, lint, types, all Node/Python tests, build/static checks, browser checks,
+      SDD validation, actionlint, dependency audit, and clean-export verification; publish one stacked PR,
+      require its final head's full CI, and record `data-model.md` fields `EvidenceRecord.revision`,
+      `EvidenceRecord.command`, `EvidenceRecord.result`, `EvidenceRecord.output`, and
+      `EvidenceRecord.requirements` with exact observed results and run/artifact links in
+      `specs/001-site/evidence.md`.
+- [ ] T004.10 [US4] After separate explicit authorization and real provider setup, execute two green
+      current-main releases, compare public source/artifact/tree/timestamp metadata, roll back to the
+      recorded predecessor, repeat the same rollback to prove idempotence, and run public browser checks;
+      record automatic default-branch activation. Until then leave this live gate unchecked and **not-run**.
 
 - **FR/SC:** FR-007, FR-010 / SC-006
 - **Inputs:** T003 preview boundary, static deployment contract, provider ADR
@@ -165,6 +208,9 @@ verification. Only checked items have been executed.
   and rollback drill with public smoke checks
 - **Acceptance:** Only a green `main` build deploys and the previous deployment can be restored.
   No merge or live deployment is performed by this task without its own explicit authorization.
+- **Result:** T004.1–T004.9 implementation, clean-export, and initial PR #16 checks passed; the final
+  evidence head's CI is tracked separately in `evidence.md`. T004.10 live deployment/rollback and automatic
+  default-branch activation remain **not-run**, so live SC-006 acceptance is not claimed.
 
 ## Phase 4: Public Content — User Story 2 (P2)
 
