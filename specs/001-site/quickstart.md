@@ -31,7 +31,7 @@ npm run check:site
 ```
 
 Expected results: Prettier and ESLint pass; `astro check` reports no errors, warnings, or hints;
-10 Node unit tests pass; Astro builds one static page; the output validator accepts all internal
+19 Node unit tests pass; Astro builds one static page; the output validator accepts all internal
 links, fragments, HTML/CSS assets, required shell landmarks, favicon, and Open Graph defaults.
 
 Review dependency security without applying automatic breaking fixes:
@@ -65,6 +65,15 @@ no-JavaScript operation, reduced motion, absent third-party requests, failed res
 horizontal overflow. Playwright starts `astro preview` with `--ignore-lock` so Astro 7 stays in
 the foreground in agent environments. Screenshots and traces are generated under ignored
 `test-results/`; a green suite supplements rather than replaces visual/content review.
+
+To repeat the same suite against a deployed T003 preview without starting a local server:
+
+```bash
+PREVIEW_URL=https://ai-sintera.github.io/site/previews/pr-<N>/ npm run test:preview
+```
+
+See [`docs/previews.md`](../../docs/previews.md) for artifact binding, provider isolation, reporting,
+retention, cleanup, and the pre-merge workflow-registration limitation.
 
 ## Regenerate canonical T001 assets
 
@@ -104,7 +113,7 @@ uv run --no-project \
 ```
 
 Expected: `SDD validation passed` for 24 required artifacts and 19 brand assets, followed by all
-18 Python tests passing. The validator checks the manifest, required paths, extension state, SVG
+27 Python tests passing. The validator checks the manifest, required paths, extension state, SVG
 syntax, and PNG signatures/dimensions. Workflow tests cover immutable Action pins, locked commands,
 artifact provenance, summaries, and all 16 aggregate-result combinations. Tests use temporary
 repository copies and never modify the checkout.

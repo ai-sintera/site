@@ -13,6 +13,6 @@
 ## Implementation gates (not run in T000)
 
 - [x] T002: inspected read-only CI permissions, negative merge block, and generated artifact provenance.
-- [ ] T003: prove preview isolation with a test pull request.
+- [x] T003: prove preview isolation with a test pull request.
 - [ ] T004: inspect environment protection and execute a rollback drill.
 - [ ] T030: publish and review a privacy policy before any analytics is enabled.

@@ -12,13 +12,14 @@
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
-    "format": "prettier --write src scripts tests astro.config.mjs eslint.config.js playwright.config.ts package.json tsconfig.json .github/workflows",
-    "format:check": "prettier --check src scripts tests astro.config.mjs eslint.config.js playwright.config.ts package.json tsconfig.json .github/workflows",
-    "lint": "eslint src scripts tests astro.config.mjs eslint.config.js playwright.config.ts",
+    "format": "prettier --write src scripts deploy tests astro.config.mjs eslint.config.js playwright.config.ts package.json tsconfig.json .github/workflows",
+    "format:check": "prettier --check src scripts deploy tests astro.config.mjs eslint.config.js playwright.config.ts package.json tsconfig.json .github/workflows",
+    "lint": "eslint src scripts deploy tests astro.config.mjs eslint.config.js playwright.config.ts",
     "typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro check",
     "check:site": "node scripts/check-static-site.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:shell": "playwright test",
+    "test:preview": "playwright test",
     "assets:build": "uv run --no-project scripts/generate_brand_assets.py && node scripts/export-social-card.mjs"
   },
   "dependencies": {
