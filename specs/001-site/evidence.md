@@ -1,12 +1,12 @@
 # Evidence: Sintera Public Site MVP
 
 **Feature**: `001-site`
-**Candidate branch**: `ci/t002-pull-request`
+**Candidate branch**: `feat/t003-preview-deployment`
 **Updated**: 2026-12-27
 
 This file records executed checks and observed results only. The exact candidate SHA is supplied by
 Git and the pull request; embedding a self-referential SHA in the same commit is intentionally
-avoided. T002 local and external results are recorded below. T003-T030 checks remain unrun until
+avoided. T002 and T003 local/external results are recorded below. T004-T030 checks remain unrun until
 their components exist.
 
 ## T000 bootstrap and Spec Kit baseline
@@ -240,10 +240,166 @@ their components exist.
    mode. This was a test-mount permission error, not a workflow failure; a new export with read/traverse
    access for the container repeated every gate and finished successfully.
 
+## T003 preview local and clean-export verification
+
+- **Test-first failures**: the new Python suite failed in `setUpClass` with `FileNotFoundError` for
+  `.github/workflows/preview.yml`; the Node suite failed with `ERR_MODULE_NOT_FOUND` for
+  `deploy/preview-lib.mjs`. Neither suite passed vacuously.
+- **Focused fixtures after implementation**: 9/9 Node preview tests and 9/9 Python preview-workflow
+  tests passed. Coverage includes clean per-PR HTTPS paths, same-run artifact selection and digest,
+  64 resolve/prepare/publish result combinations, sensitive-query absence, HTML/CSS/srcset adaptation,
+  deterministic provenance, symlink/reused-output rejection, job permissions/Action pins, and
+  close/scheduled cleanup.
+- **Locked static gates**: `npm ci` installed 401 packages and audited 402 entries with zero
+  vulnerabilities. `npm run format:check`, `npm run lint`, and `npm run typecheck` passed with seven
+  Astro files and zero diagnostics. `npm test` passed 19/19; `npm run build` produced one static page;
+  `npm run check:site` passed with 1 HTML page, 5 internal links, 20 assets, and 1 stylesheet;
+  standalone `npm audit` reported zero vulnerabilities.
+- **SDD/workflow gates**: `./scripts/validate-sdd.sh` accepted 24 required artifacts and 19 brand assets;
+  the complete Python suite passed 27/27. `rhysd/actionlint:1.7.12` accepted both `ci.yml` and
+  `preview.yml` through a read-only repository mount.
+- **Local browser setup history**: the first `npm run test:shell` failed before page execution because
+  this minimal host lacked `libnspr4.so`; this was a setup failure, not a passing test. Repeating with
+  the previously documented temporary extracted Chromium libraries and font configuration passed 8/8
+  desktop/320-pixel checks. Hosted T002 CI independently installs its own system dependencies.
+- **Real local artifact preparation**: `deploy/prepare-preview.mjs` accepted the actual Astro `dist/`,
+  emitted PR-scoped metadata, and left no unadapted root-relative HTML/CSS reference in the negative
+  grep. The output used a new empty machine-local directory and was not committed.
+- **Clean export**: implementation commit `4ee1af96700fa92d8e3014ef906dbd54f9ffd21b` was exported into
+  `/tmp/sintera-t003-export.ZSzMUb`. Locked install, formatting, lint, types, 19 Node tests, build,
+  static validation, audit, SDD, 27 Python tests under Python 3.11.14, 8 browser checks, and actionlint
+  all passed. The archive had no machine-local `node_modules`, `dist`, or `.astro` source state.
+
+## T003 pull request CI and tested artifact
+
+- Implementation [PR #15](https://github.com/ai-sintera/site/pull/15) targets the open T002 PR #13
+  branch and contains only T003 work in its displayed diff. Initial head
+  `4ee1af96700fa92d8e3014ef906dbd54f9ffd21b` passed all three checks in
+  [run 52169323797](https://github.com/ai-sintera/site/actions/runs/52169323797): site quality/build,
+  SDD validation, and `Required PR checks`; GitHub reported `CLEAN`.
+- That run uploaded artifact `17998949360`, `site-dist-9e0c2ede244a4a48cfa0c26b7b402300e6c8bbc3`,
+  with API digest `sha256:d2e1428f4fa8fa235ad275561b85529d86996667fea23403fcd016ff811c1450`.
+  The artifact's `workflow_run` identifies source run `52169323797` and PR head `4ee1af9`; the preview
+  resolver selected this exact object rather than searching older runs.
+
+## T003 hosted preview, reporting, and browser evidence
+
+- **Provider bootstrap**: pushing the new orphan `gh-pages` branch automatically enabled legacy GitHub
+  Pages before the explicit create request; the create API then returned 409 `GitHub Pages is already
+  enabled`, not a false success. Readback showed source `gh-pages` `/`, `https_enforced: true`,
+  `cname: null`, and a built root. The branch contains `.nojekyll`, `robots.txt`, and a preview-only
+  root page; no custom domain or production content was configured.
+- **Pre-merge registration limit**: direct `gh workflow run preview.yml --ref
+  feat/t003-preview-deployment ...` returned HTTP 404 because a new workflow filename is not registered
+  from a feature branch. Automatic `workflow_run` likewise requires the file on the default branch.
+  Neither result is recorded as a successful automatic preview.
+- **Disposable hosted harness**: temporary branch `test/t003-preview-dispatch`, commit
+  `942d05e30390bda72bcd471fca4cc476ff3bd3ab`, copied the exact candidate `preview.yml` into the
+  already registered `ci.yml` path solely to exercise GitHub-hosted dispatch without merging or
+  changing the candidate's T002 CI. It is not part of PR #15.
+- [Harness run 52169802706](https://github.com/ai-sintera/site/actions/runs/52169802706): **passed**.
+  Resolve, locked preparation, same-run digest-checked download, publication, exact HTTPS metadata
+  polling, step summaries, and PR reporting succeeded; cleanup was correctly skipped for deploy.
+- Live `https://ai-sintera.github.io/site/previews/pr-15/preview.json` identified PR head `4ee1af9`,
+  build `9e0c2ede244a4a48cfa0c26b7b402300e6c8bbc3`, artifact `17998949360`, the matching artifact
+  SHA-256 above, tree SHA-256 `fb5f453d7aacaa2d3b03c5960fc8d32e8c0243f70660ff604a3a859427867d45`,
+  and public build/preparation/expiry timestamps. No credential, private content, personal data, or
+  sensitive query value was present.
+- PR head `4ee1af9` received completed successful check `Preview deployment` (`161322041433`). One
+  marker-based PR comment (`8130228412`) contained the clean preview URL, head/build revisions,
+  artifact digest, and retention. The comment count remained one; no duplicate summary was created.
+- `PREVIEW_URL=https://ai-sintera.github.io/site/previews/pr-15/ npm run test:preview`: **passed 8/8**
+  across desktop and 320-pixel projects against the real HTTPS deployment. Checks included loaded
+  local images/fonts, keyboard skip/focus and native fragments, reduced motion, no-JavaScript operation,
+  no horizontal overflow, and no external/failed HTTP response.
+- Requirement coverage: FR-007, FR-009 / SC-005 for the tested PR. The harness proves hosted job/token
+  behavior but is not represented as an observed automatic default-branch trigger.
+
+## T003 cleanup and production isolation
+
+- [Cleanup run 52170137572](https://github.com/ai-sintera/site/actions/runs/52170137572): **passed**.
+  Only the cleanup job ran; resolve/prepare/publish/report were skipped. It removed `previews/pr-15`,
+  pushed `gh-pages`, and Pages finished building commit `032fdfcdf98eb3f4e2cfaecb60a3a5bd5f370fcf`.
+  The preview URL then returned HTTP 404 and the `previews` content API returned 404; no other preview
+  directory existed or was touched. Node fixtures separately prove repeat cleanup is a no-op and
+  scheduled cleanup retains active future-expiry previews.
+- Repository secrets and variables remained empty. Environments after the test were `github-pages` and
+  `preview`, both belonging to this preview host; no `production` environment or external production
+  credential existed. Workflow tests enforce read-only resolve/prepare, content write only for
+  `gh-pages` publish/cleanup, separate check/comment reporting, no OIDC/Pages permission, no provider
+  secret, and no `pull_request_target`.
+- The active `main` ruleset remained unchanged with `~DEFAULT_BRANCH`, deletion/non-fast-forward rules,
+  strict `Required PR checks`, and its prior repository-role bypass. Preview code pushes only
+  `HEAD:refs/heads/gh-pages`; production access was inspected non-destructively through permissions,
+  environments, Pages source, and ruleset readback. No main push, production deployment, custom domain,
+  or T004 rollback was attempted.
+- Final evidence/documentation updates remain subject to the same required PR workflow and a final
+  preview restore. Their run IDs are reported in the delivery summary rather than assumed successful
+  in this self-referential commit.
+
+## T004 production local and clean-export verification
+
+- **Test-first failures**: `node --test tests/production-deployment.test.mjs` initially failed with
+  `ERR_MODULE_NOT_FOUND` for `deploy/production-lib.mjs`; the new Python suite failed in `setUpClass`
+  because `.github/workflows/deploy.yml` did not exist. Updated CI tests also failed on the absent `push`
+  trigger and push-safe source summaries. These failures preceded implementation and were not passes.
+- **Focused implementation fixtures**: 12/12 new Node production tests and 8/8 new Python production
+  workflow tests passed. Coverage includes current-main/green-run binding, each required job, exact
+  same-run artifacts, unsafe/forged/reused static inputs, closed public metadata, clean HTTPS URLs,
+  Direct Upload project configuration, provider commit/stage validation, unordered/malformed history,
+  previous-target selection, canonical race checks, and idempotent already-canonical rollback.
+- **Review defect correction**: the first provider fixture incorrectly required Git-specific
+  `source.config.production_branch`. Cloudflare's Direct Upload project contract uses top-level
+  `production_branch`; a focused fixture failed before the correction and then passed. Additional failing
+  fixtures drove strict RFC3339 timestamps, malformed-history refusal, and an optimistic canonical check
+  immediately before rollback mutation.
+- **Locked runtime and dependencies**: `npm ci` installed 439 packages. Node 24.24.0, npm 11.21.3, and
+  Wrangler 4.177.0 were asserted; `npx --no-install wrangler pages deploy --help` exposed the exact
+  `--project-name`, `--branch`, `--commit-hash`, `--commit-message`, and `--commit-dirty` options, and
+  project creation exposed `--production-branch`. `npm audit` reported zero vulnerabilities.
+- **Static gates**: `npm run format:check`, `npm run lint`, and `npm run typecheck` passed with seven
+  Astro files and zero diagnostics. `npm test` passed 31/31; `npm run build` produced one static page;
+  `npm run check:site` accepted 1 HTML page, 5 internal links, 20 assets, and 1 stylesheet.
+  `./scripts/validate-sdd.sh` accepted 24 required artifacts and 19 brand assets; the complete Python
+  suite passed 35/35. `rhysd/actionlint:1.7.12` accepted `ci.yml`, `preview.yml`, and `deploy.yml`.
+- **Browser setup and result**: the host `npm run test:shell` failed before page execution because
+  `libnspr4.so` is absent; no browser assertion ran. The same locked suite then passed 8/8 in
+  `mcr.microsoft.com/playwright:v1.66.1-noble` (image digest
+  `sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199`), using the
+  current user's UID and no host package installation.
+- **Protected environment readback**: GitHub environment `production` (ID 32333503900) has one required
+  reviewer, `can_admins_bypass: false`, and one custom branch policy for `main` (ID 72916526). Production
+  secret and variable name listings were empty. This proves the GitHub protection configuration only;
+  no Cloudflare project, account ID, token, project variable, or production URL was configured or used.
+- **Clean export**: commit `5735c95dfd3de389167d79354c4018ccce4d5442` was exported to
+  `/tmp/sintera-t004-export.vKDt8J`. Locked install, exact runtime/Wrangler checks, formatting, lint,
+  types, 31 Node tests, build, static validation, zero-vulnerability audit, SDD, 35 Python tests under
+  Python 3.11.14, actionlint, and 8 browser checks all passed. The archive contained no machine-local
+  `node_modules`, `dist`, or `.astro` source state.
+
+## T004 pull request and live acceptance status
+
+- Stacked implementation [PR #16](https://github.com/ai-sintera/site/pull/16) targets the open T003
+  branch, not `main`. Initial head `5735c95dfd3de389167d79354c4018ccce4d5442` passed all three required
+  checks in [run 52179809385](https://github.com/ai-sintera/site/actions/runs/52179809385): site quality/build,
+  SDD validation, and `Required PR checks`; GitHub reported `CLEAN`.
+- That run uploaded artifact `18003867664`, `site-dist-272d21435471a4d82b19eb4d3160c4a56c498a98`,
+  with API digest `sha256:771043e0fa5cb33b9ddbef219834bcc79aa315a72dd508e176f1cc5690f67f01`.
+  The artifact's `workflow_run` identifies run `52179809385` and PR head `5735c95`; all three job API
+  records identify that same head. The distinct artifact-name SHA is the PR merge-build revision, not a
+  main production revision.
+- Final evidence/status updates run the complete PR workflow again; their run IDs are reported in the
+  delivery summary rather than assumed successful in this self-referential commit.
+- No merge, Cloudflare project creation, credential setup, live production deployment, public production
+  smoke check, provider rollback, or automatic default-branch `workflow_run` activation was performed.
+  These remain **not-run** pending provider setup and separate explicit authorization. Local fixtures and
+  an ordinary PR run do not satisfy live SC-006 or T004.10.
+
 ## Deferred quality and release gates
 
 - T010/T020 reviewed public/docs pages and route-level accessibility/mobile matrices: **not-run**.
-- T003 preview availability and production credential/permission isolation: **not-run**.
+- T003 automatic default-branch `workflow_run` activation: **not-run before merge** by platform design;
+  the exact hosted workflow passed through the disclosed disposable dispatch harness.
 - T004 green-main deployment and rollback drill: **not-run**.
 - T030 production origin, final SEO/social metadata, complete accessibility review, privacy policy,
   and privacy-gated analytics decision: **not-run**. T001 itself introduces no analytics.
@@ -255,12 +411,14 @@ their components exist.
   Open Graph image uses `/brand/png/social-card.png` as a root-relative default.
 - The local host needed a temporary extracted Chromium runtime; hosted T002 CI independently installed
   its own standard Ubuntu dependencies and passed the browser suite without those local paths.
-- Deployment providers and credentials remain unselected and unused. The shared `sintera-sdd`
-  package remains external and uninstalled.
+- GitHub Pages is selected and tested only for previews on `gh-pages`. ADR-004 selects independent
+  Cloudflare Pages production and the GitHub `production` reviewer/main protection is configured, but the
+  Cloudflare project/credentials, provider URL, custom domain, live deployment, and rollback remain
+  unconfigured or not-run. The shared `sintera-sdd` package remains external and uninstalled.
 - No repository GitHub Actions workflow exists before T002; absence of checks is not a pass.
 
 ## Reviewer decision
 
-- **Verdict**: T002 implementation acceptance checks passed; independent PR review remains pending
+- **Verdict**: T002/T003 implementation acceptance checks passed; independent PR review remains pending
 - **Reviewer**: pending
 - **Timestamp**: pending

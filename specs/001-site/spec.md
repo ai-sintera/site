@@ -1,9 +1,9 @@
 # Feature Specification: Sintera Public Site MVP
 
-**Feature Branch**: `ci/t002-pull-request`
+**Feature Branch**: `feat/t004-production-deployment`
 **Created**: 2026-12-27
-**Status**: T000, T001, and T002 implemented; reviewed public pages and documentation proposed
-**Input**: T000 and the site MVP scope in the original `specs/001-site/tasks.md`
+**Status**: T000-T003 implemented; T004 implemented locally with hosted/live acceptance pending; reviewed public pages and documentation deferred
+**Input**: Issue #7, T004, and the site MVP scope in `specs/001-site/tasks.md`
 
 ## Problem
 
@@ -32,9 +32,13 @@ before site implementation begins.
   product, architecture, evaluation, security, or documentation content owned by T010/T020.
   Production canonical origins remain deferred to T030, while local OG image defaults ship in T001.
 - The MVP does not enable analytics before a privacy policy is published.
-- Production hosting selection and credentials are deferred to T004; preview hosting selection
-  is deferred to T003. T002 produces and validates a workflow artifact but does not deploy it or
-  grant preview/production credentials.
+- Production hosting selection and credentials are deferred to T004. ADR-003 selects a GitHub Pages
+  `gh-pages` branch exclusively for per-PR previews; its token and preview branch MUST NOT become the
+  production deployment mechanism. T002 produces and validates a workflow artifact but does not deploy
+  it or grant preview/production credentials.
+- T004 does not authorize a merge or live production deployment. Those operations require separate
+  explicit authorization; local refusal tests and a pull request must not be represented as a completed
+  green-main release or live rollback drill. T030 retains custom-domain and final public-origin work.
 
 ## User Scenarios & Testing
 
@@ -116,6 +120,11 @@ production credential in preview; inspect source metadata and execute the rollba
    **Then** deployment is refused.
 3. **Given** a successful production deployment, **When** rollback is invoked, **Then** the
    previous successful immutable artifact is restored and its source SHA is identifiable.
+4. **Given** a successful production deployment, **When** its public metadata is inspected, **Then**
+   the source commit, immutable artifact digest, and deployment timestamp identify the released build
+   without exposing credentials or private data.
+5. **Given** a green build for an older or non-default-branch commit, **When** deployment is
+   requested, **Then** publication is refused before production credentials are used.
 
 ### User Story 5 - Verify a proposed site change (Priority: P0)
 
@@ -150,11 +159,26 @@ the revision-labelled artifact, the failure summary, and the repository merge ru
 - Proposed upstream product behavior must be labelled and cannot be rewritten as a shipped claim.
 - Unavailable preview or hosting providers leave the deployment unchecked and block its release
   acceptance; they do not turn a pending check into a pass.
+- A missing, expired, duplicated, or wrong-revision CI artifact MUST fail preview preparation rather
+  than select an older artifact. A superseded PR head MUST NOT overwrite the current preview.
+- Preview cleanup MUST be safe to retry. Failure to deploy, verify HTTPS, publish the URL, or remove an
+  expired preview MUST remain visible; a partially published preview is not recorded as successful.
+- Fork pull requests use the privileged `workflow_run` boundary only after the unprivileged CI workflow
+  succeeds; deployment MUST NOT check out or execute the fork's source or workflow.
 - Reduced-motion preferences, no-JavaScript navigation, empty documentation collections, and
   broken internal links must not make core content unreachable.
 - A failed, cancelled, missing, or skipped required CI job MUST leave `Required PR checks`
   unsuccessful. An artifact MUST NOT be uploaded from a partially successful build or reused from a
   different tested revision.
+- A green build whose commit is not the current protected `main` head, a missing/duplicate artifact,
+  a missing approval, or unavailable production configuration MUST refuse publication rather than
+  deploy an older, ambiguous, or unreviewed release.
+- Production publication and rollback MUST be idempotent or fail visibly after a provider timeout;
+  an unverified provider response is not a successful deployment. Rollback MUST select the previous
+  successful immutable deployment, never merely an arbitrary older CI artifact or a rebuilt revision.
+- Public deployment metadata and smoke checks MUST expose only non-sensitive release provenance. If
+  no previous successful production deployment exists, rollback MUST stop without deleting the current
+  release.
 
 ## Requirements
 
@@ -181,10 +205,18 @@ the revision-labelled artifact, the failure summary, and the repository merge ru
   private repository data.
 - **FR-008**: Public pages MUST use canonical assets under `public/brand/`; required avatars
   MUST use the PNG exports and editable brand changes MUST retain SVG source provenance.
-- **FR-009**: Every pull request MUST receive a temporary preview after required checks, and
-  the preview MUST lack production credentials and production publishing permission.
-- **FR-010**: Production MUST deploy only a successful immutable `main` build, publish the
-  source commit as deployment metadata, and document restoration of the previous deployment.
+- **FR-009**: Every pull request MUST receive a unique temporary HTTPS preview after the complete
+  required CI workflow succeeds, using the immutable static artifact from that same run. The preview
+  URL MUST be published to the pull request and check summary without credentials or sensitive query
+  data. Preview automation MUST lack production credentials and production publishing permission;
+  failures MUST appear as pull request checks. Closing a PR MUST remove its preview, and abandoned
+  previews MUST expire after the documented retention period.
+- **FR-010**: Production MUST deploy only a successful immutable build of the current protected `main`
+  commit after all required checks for that exact commit succeed and the protected production
+  environment approves the release. Production MUST publish the source commit, immutable artifact
+  digest, and deployment timestamp as non-sensitive public metadata, refuse failed/stale/wrong-branch
+  or ambiguous inputs before using production credentials, and retain sufficient immutable release
+  history to restore and publicly verify the previous successful deployment without rebuilding it.
 - **FR-011**: The site MUST publish architecture, roadmap, SDD, local quickstart, SkillOpt,
   contribution, security, and repository-map documentation with canonical source ownership.
 - **FR-012**: Every pull request MUST pass locked dependency installation, formatting, lint,
@@ -215,7 +247,17 @@ T003 and T004 must use separate permissions and credentials. Deployment configur
 must not contain secret values. External requests introduced by fonts, embeds, or analytics
 require an inventory and privacy review. T002 uses no deployment or provider credentials and does
 not persist checkout credentials; automation receives only the content read access needed to build
-and validate the pull request.
+and validate the pull request. T004 production credentials MUST exist only in the protected
+production environment, be scoped to the selected production target, and never be available to CI,
+preview, artifact-resolution, or validation jobs. Environment approval and a green build are
+independent requirements; possessing a credential is not deployment authorization.
+
+T003 uses GitHub's scoped `GITHUB_TOKEN`, never a repository/provider secret. Artifact resolution and
+transformation run with read-only content and Actions permissions. Only the publish/cleanup jobs may
+write the dedicated `gh-pages` branch, and only reporting may write checks and PR comments. The active
+`main` ruleset remains a separate production-code write barrier. No production environment or external
+production credential is created. Preview content is public and must therefore contain only the
+already public static artifact plus non-sensitive revision, digest, and timestamp metadata.
 
 ### Asset Requirements
 
@@ -227,8 +269,14 @@ work, not silently treated as present by T000. Their implementation must update 
 ### Deployment and Recovery Requirements
 
 T000 declares the `deploy/` and `dist/` boundaries and a provider-neutral deployment contract.
-T002-T004 implement CI, previews, and production. T004 must record the selected provider and
-test rollback before the production acceptance criterion can pass.
+T002-T004 implement CI, previews, and production. ADR-003 records T003's preview-only GitHub Pages
+branch design, artifact verification, PR-path isolation, retention, cleanup, failure reporting, and
+rollback. The `gh-pages` branch and its repository token MUST NOT be adopted as production hosting or
+credentials by T004. T004 must independently record its provider, protected environment, least-privilege
+credentials, immutable deployment history, and tested rollback before the production acceptance
+criterion can pass. Production credentials and live deployment authorization are not implied by the
+implementation pull request; unavailable credentials leave live deployment and rollback checks
+explicitly unexecuted rather than successful.
 
 ### Key Entities
 
@@ -259,8 +307,10 @@ accessibility, viewport, preview-isolation, deployment, and rollback evidence.
   keyboard, contrast, and 320-CSS-pixel reflow checks with no release-blocking defect.
 - **SC-005**: After T003, 100% of test pull requests receive a preview and none exposes a
   production credential or production publish permission.
-- **SC-006**: After T004, a failed or non-`main` build cannot deploy, and a rollback drill
-  restores the preceding successful artifact with matching source metadata.
+- **SC-006**: After T004, 100% of attempted failed, stale, or non-`main` releases are refused before
+  credential use; an authorized green-`main` release exposes matching source, artifact-digest, and
+  timestamp metadata; and a live rollback drill restores the preceding successful immutable deployment
+  with matching source metadata and passing public smoke checks.
 - **SC-007**: After T020, 100% of routes in the content inventory have a source and owning role.
 - **SC-008**: A real pull request runs 100% of required site and SDD gates; all 16 simulated
   success/failure/cancelled/skipped dependency combinations produce the required aggregate outcome,
@@ -273,5 +323,7 @@ accessibility, viewport, preview-isolation, deployment, and rollback evidence.
   are introduced and locked by T001.
 - The initial product is a static public site with no server-side user data store.
 - Existing tracked files under `public/brand/` are the approved baseline for T000.
-- Deployment providers remain intentionally unselected until their dedicated tasks; this does
-  not block the provider-neutral SDD baseline.
+- GitHub Pages project hosting is available for public preview content at
+  `https://ai-sintera.github.io/site/previews/pr-<N>/`; no custom domain or production origin is implied.
+- Production hosting remains intentionally unselected until T004; the preview-only branch and token
+  cannot be reused for that release boundary.

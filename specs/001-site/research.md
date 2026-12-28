@@ -99,7 +99,7 @@
 | jsonschema 4.26.0 | Exact version executed through `uv` | Invalid manifest fails with schema path |
 | Astro / Node | Exact T001 versions pinned in `package-lock.json` | A failed locked install, build, or shell gate blocks acceptance |
 | Preview provider | Unselected | T003 remains unverified; no production permission is inferred |
-| Production provider | Unselected | T004 remains unverified and must record an ADR |
+| Production provider | Cloudflare Pages selected by ADR-004; account/project and protected credentials not configured | T004 local gates can run; live deployment and rollback remain blocked until separately authorized |
 | `sintera-sdd` | External, no reviewed source/version | Must remain uninstalled; bootstrap never executes its hooks |
 
 Success is measured by SC-001 through SC-003 for T000. Later success metrics and their required
@@ -172,4 +172,76 @@ evidence remain explicitly mapped in `spec.md` and `tasks.md`.
   its no-migration rationale.
 - **Consequence**: Every external Action is immutable, dependency installation fails closed, seven-day
   artifacts and summaries identify both PR head and build revision, and no preview or production claim
-  is made. Action upgrades require reviewed commit/license updates and repeated workflow tests.
+  is made by T002 itself. Action upgrades require reviewed commit/license updates and repeated workflow tests.
+
+## R-011: T003 preview-only GitHub Pages and artifact handoff
+
+- **Decision**: Back isolated PR directories with an orphan `gh-pages` GitHub Pages source and consume
+  the exact T002 run artifact through a privileged `workflow_run` follow-on. Use no provider secret,
+  production environment, custom domain, or production Pages deployment. ADR-003 is normative.
+- **Source and provider constraint**: The official `actions/deploy-pages` `action.yml` and README describe
+  its `preview` input as alpha and “not available to the public”; it is therefore not selected. GitHub
+  Pages project hosting provides HTTPS paths without introducing an external hosting credential.
+- **Pinned source addition**: `actions/download-artifact` 8.0.1, commit
+  `3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c`, MIT license verified at that exact ref. Its
+  `digest-mismatch: error` default is made explicit. Existing checkout, setup-node, and upload-artifact
+  pins remain those reviewed in R-010; no new npm or Python runtime dependency is introduced.
+- **Security rationale**: T002's unprivileged `pull_request` workflow handles arbitrary source. The
+  follow-on uses trusted workflow source, same-run artifact identity, read-only preparation, narrowly
+  isolated write jobs, and a separate reporter. This supports fork previews without `pull_request_target`
+  or executing fork code with a write token. The active `main` ruleset is inspected as the code-write
+  barrier; `gh-pages` is contractually excluded from future production hosting.
+- **URL adaptation**: Project Pages previews occupy subpaths, so preparation rewrites root-relative
+  HTML/CSS references to `/site/previews/pr-<N>/` while preserving external, fragment, data, and other
+  non-root references. Unit fixtures and real Chromium request checks are required; preparation is not
+  represented as a general JavaScript rewriting solution.
+- **Retention**: PR close triggers immediate idempotent removal. Scheduled/manual cleanup removes closed
+  previews and those older than 30 days since latest preparation. One-day handoff artifact retention is
+  independent of hosted preview expiry. Failures remain visible and cleanup can be retried.
+- **Activation limitation**: GitHub requires a `workflow_run` file on the default branch before automatic
+  triggering and does not register a new dispatch filename from a feature branch. A real pre-merge
+  registered-path harness containing the exact workflow is valid hosted-provider evidence but is not
+  recorded as an observed automatic trigger or direct dispatch of the new filename. This constraint
+  disappears only after the reviewed workflow reaches `main`; no merge is authorized by T003 itself.
+
+## R-012: T004 independent Cloudflare Pages production and idempotent rollback
+
+- **Decision**: Select Cloudflare Pages Direct Upload for root-hosted static production, independently of
+  the T003 `gh-pages` preview host. Extend the exact T002 CI workflow to `main` pushes and consume only a
+  successful same-run artifact for the current `main` head through a protected follow-on workflow. Record
+  the provider and trust boundary in ADR-004.
+- **Provider evidence**: Cloudflare documents `wrangler pages deploy <directory> --project-name=<name>`
+  for already-built static assets, an Account → Cloudflare Pages → Edit token, `--branch`, `--commit-hash`,
+  `--commit-message`, and `--commit-dirty` metadata. Its project API exposes the top-level
+  `production_branch` (available without Git-specific `source.config`) and `canonical_deployment` as the
+  current production deployment; the deployment list exposes production/stage success and creation times;
+  the rollback endpoint restores a previous successful production deployment. Official rollback policy
+  excludes previews and deleted deployments and retains the latest 100 plus current production even when
+  older than 30 days. Sources are linked in ADR-004.
+- **Pinned source addition**: `cloudflare/wrangler-action` v4.1.3, commit
+  `953926a2e2182532811c01a25e53647d93bf07c0`, dual MIT/Apache-2.0. Pin Wrangler 4.177.0 exactly in
+  `package-lock.json`; its npm integrity is
+  `sha512-VsIQ3DouDuQjOP2QoZJXFp4oSKqC0qT35qURLRTXcxlWQFx15ct70J+KyUCDxh1+oP8HeyKteG1qTH6o1fCpGA==`.
+  The Action uses the existing locked installation when its exact requested version matches. Existing
+  checkout, setup-node, upload-artifact, and download-artifact pins remain unchanged.
+- **Credential boundary**: Only publish and rollback jobs reference `production`; its required reviewer
+  and `main`-only custom deployment branch policy guard environment secrets. Account ID and API token are
+  environment secrets; project name and clean HTTPS production URL are non-secret environment variables.
+  The Action receives no GitHub token and therefore needs no `deployments: write` permission.
+- **Artifact and timestamp design**: Preparation is read-only and creates a validated byte-for-byte
+  handoff plus deterministic tree hash. Deployment metadata is added only after environment approval and
+  the final `main` recheck so `deployedAtUtc` represents the actual publication attempt. Provider history,
+  not an expiring CI artifact, supplies rollback input.
+- **Rollback design**: Deployment summaries record the previous canonical deployment ID. Rollback requires
+  that ID, validates it as the immediate earlier successful production deployment, and treats an
+  already-canonical target as a verified no-op. This prevents a retry after an uncertain timeout from
+  rolling back an additional version. Cloudflare list order is not assumed; creation timestamps are
+  sorted locally and ambiguous ties fail closed.
+- **Alternatives considered**: Reusing GitHub Pages would violate the T003 preview-only boundary and
+  replace the repository's single Pages source. Netlify and Vercel remain viable but have no configured
+  account and no stronger fit for the documented explicit rollback target. Rebuilding during deployment
+  or rollback is prohibited because it breaks immutable provenance.
+- **Verification limitation**: No Cloudflare account/project/token is present and T004 does not authorize
+  merge or live production deployment. Hosted negative resolver checks and local provider fixtures are
+  not live release evidence. Two authorized green-main releases, public metadata checks, and a repeated
+  real rollback remain required for SC-006.

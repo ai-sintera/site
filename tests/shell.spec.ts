@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test';
 
+const expectedOrigin = new URL(
+  process.env.PREVIEW_URL ?? 'http://127.0.0.1:4321',
+).origin;
+
 test('semantic shell, local assets, and keyboard navigation', async ({
   page,
 }, testInfo) => {
@@ -9,7 +13,7 @@ test('semantic shell, local assets, and keyboard navigation', async ({
     const url = new URL(request.url());
     if (
       ['http:', 'https:'].includes(url.protocol) &&
-      url.origin !== 'http://127.0.0.1:4321'
+      url.origin !== expectedOrigin
     ) {
       externalRequests.push(request.url());
     }
@@ -20,7 +24,7 @@ test('semantic shell, local assets, and keyboard navigation', async ({
     }
   });
 
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('./', { waitUntil: 'networkidle' });
   await expect(page).toHaveTitle('Sintera');
   await expect(page.getByRole('banner')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
@@ -77,7 +81,7 @@ test('semantic shell, local assets, and keyboard navigation', async ({
 });
 
 test('page reflows without horizontal scrolling', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   const dimensions = await page.evaluate(() => ({
     viewport: window.innerWidth,
     document: document.documentElement.scrollWidth,
@@ -89,7 +93,7 @@ test('page reflows without horizontal scrolling', async ({ page }) => {
 
 test('reduced motion disables smooth scrolling', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('./');
   const behavior = await page.evaluate(
     () => getComputedStyle(document.documentElement).scrollBehavior,
   );
@@ -100,7 +104,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   test('content and native navigation remain available', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.getByRole('link', { name: 'Foundation', exact: true }).click();
     await expect(page).toHaveURL(/#foundation$/);
