@@ -36,7 +36,8 @@ jobs:
   resolve:
     name: Resolve tested PR artifact
     if: >-
-      ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
+      ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success') ||
       (github.event_name == 'workflow_dispatch' && inputs.operation == 'deploy') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5

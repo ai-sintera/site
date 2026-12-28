@@ -14,6 +14,9 @@ select and protect production independently; it must not reuse this branch or to
 ## Trigger and tested artifact
 
 `.github/workflows/preview.yml` follows a completed `Pull Request CI` workflow through `workflow_run`.
+The resolve job additionally requires `github.event.workflow_run.event == 'pull_request'` before doing any
+work, so a successful T004 `main` push CI run is skipped rather than reported as a failed preview. This
+uses the event type instead of a branch-name exclusion, preserving PRs whose source branch is named `main`.
 Only an overall-successful run originating from `pull_request` is eligible. The resolver requires one
 open source PR whose current head matches the CI run and exactly one unexpired artifact named:
 

@@ -37,6 +37,10 @@ class PreviewWorkflowTests(unittest.TestCase):
         triggers = self.workflow.get("on", self.workflow.get(True))
         self.assertEqual({"Pull Request CI"}, set(triggers["workflow_run"]["workflows"]))
         self.assertEqual(["completed"], triggers["workflow_run"]["types"])
+        self.assertIn(
+            "github.event.workflow_run.event == 'pull_request'",
+            self.jobs["resolve"]["if"],
+        )
         self.assertEqual(["closed"], triggers["pull_request"]["types"])
         self.assertIn("workflow_dispatch", triggers)
         self.assertIn("schedule", triggers)
