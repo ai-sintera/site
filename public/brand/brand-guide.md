@@ -136,26 +136,23 @@ Repository descriptions:
 
 ## Asset set
 
-The initial asset set should contain:
+The canonical site asset set is:
 
 ```text
 brand/
-  logo-core.svg
-  logo-runtime.svg
-  logo-core-mono.svg
+  core.svg
+  runtime.svg
+  site.svg
+  benchmarks.svg
+  integrations.svg
+  examples.svg
+  infrastructure.svg
+  favicon.svg
   wordmark-dark.svg
   wordmark-light.svg
-  repository-marks/
-    runtime.svg
-    site.svg
-    github.svg
-    benchmarks.svg
-    integrations.svg
-    examples.svg
-    infrastructure.svg
-  favicon.svg
   social-card.svg
   png/
+    social-card.png
     organization.png
     product.png
     site.png
@@ -165,9 +162,47 @@ brand/
     infrastructure.png
 ```
 
-The SVGs should be hand-authored from the construction rules above. Raster exports are generated from the SVG source and are never the source of truth.
+The SVGs are editable sources of truth. Raster exports are generated or approved derivatives and
+are never the source of truth. Existing canonical mark paths are retained rather than duplicated
+under alternate names.
 
-GitHub organization and repository avatars use the PNG exports under `brand/png/`. Each export is 1024 by 1024 pixels.
+GitHub organization and repository avatars use the PNG exports under `brand/png/`. Each export is
+1024 by 1024 pixels.
+
+## T001 site assets and font loading
+
+The brand maintainer role owns these sources and their visual review. The site maintainer role owns
+their integration, metadata, and validation. Required files are enumerated in both
+`.specify/validation.yml` and `specs/001-site/architecture.yaml`.
+
+- `favicon.svg` is the single-color paper mark on the ink background for browser favicons. It has
+  an embedded SVG title; alternative text is not applicable to a `<link rel="icon">` resource.
+- `wordmark-dark.svg` is for light surfaces and `wordmark-light.svg` is for dark surfaces. Both use
+  Space Grotesk Bold vector outlines. When a wordmark is the only accessible brand content, its
+  alternative text is `Sintera`. In the site header it is decorative (`alt=""`) because the home
+  link already has the accessible name `Sintera home`.
+- `core.svg` identifies the organization in the header and `site.svg` identifies this repository
+  in the footer. Both are decorative in those contexts because adjacent text or the containing link
+  supplies the accessible name.
+- `social-card.svg` is the editable Open Graph default. `png/social-card.png` is its derived 1024 by
+  1024 rendering; its social-image alternative text is `Sintera — Execute. Verify. Improve.`.
+  Production origins and final social metadata remain a T030 release gate.
+- Space Grotesk headings, Inter body copy, and IBM Plex Mono technical labels are self-hosted from
+  exact Fontsource 6.0.1 packages recorded in `package-lock.json`. CSS uses `font-display: swap`;
+  no remote font stylesheet or font host is contacted.
+
+Regenerate the T001 SVG sources and derived social PNG after reviewing changes to the generator,
+canonical Core mark, or locked Space Grotesk font:
+
+```bash
+npm ci
+npm run assets:build
+```
+
+The generation command uses `uv` with the exact `fonttools==4.69.1` and `brotli==1.2.1` versions
+embedded in `scripts/generate_brand_assets.py`. Review every SVG/PNG diff. The SDD validator checks
+required presence, SVG parsing, PNG signatures, and square dimensions; static-output and browser
+checks cover favicon, header/footer marks, social metadata, and local font asset resolution.
 
 ## Usage boundaries
 

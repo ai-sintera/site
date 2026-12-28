@@ -22,12 +22,12 @@ and asset checks pass. A source or behavior change returns the route to review b
 
 | Route.path | Route.title | Route.source | Route.owner | Route.audience |
 |---|---|---|---|---|
-| `/` | Sintera | `src/content/pages/landing.md` (T010) | product maintainer | First-time visitors seeking the product proposition |
+| `/` | Sintera | `src/content/pages/landing.md` (draft T001; publish T010) | product maintainer | First-time visitors seeking the product proposition |
 | `/product/` | Product | `src/content/pages/product.md` (T010) | product maintainer | Visitors evaluating runtime capabilities |
 | `/architecture/` | Architecture | `sintera/docs/architecture.md` via reviewed site content | architecture maintainer | Engineers assessing system boundaries |
 | `/evaluation/` | Evaluation | `sintera` benchmark/evaluation sources via reviewed site content | evaluation maintainer | Engineers assessing evidence and optimization |
 | `/security/` | Security | `sintera` security architecture via reviewed site content | security maintainer | Operators assessing execution and data boundaries |
-| `/docs/` | Documentation index | `src/content/docs/` index (T020) | site maintainer | Contributors selecting a guide |
+| `/docs/` | Documentation index | `src/content/docs/index.md` (draft T001; publish T020) | site maintainer | Contributors selecting a guide |
 | `/docs/architecture/` | Architecture guide | `sintera/docs/architecture.md` | architecture maintainer | Contributors needing canonical architecture |
 | `/docs/roadmap/` | Roadmap | `sintera/docs/roadmap.md` | product maintainer | Contributors distinguishing proposed and shipped work |
 | `/docs/sdd/` | Spec-Driven Development | `sintera/docs/sdd.md` | architecture maintainer | Contributors following feature gates |
@@ -37,9 +37,11 @@ and asset checks pass. A source or behavior change returns the route to review b
 | `/docs/security/` | Security guide | Sintera security policy (T020) | security maintainer | Reporters and operators |
 | `/docs/repository-map/` | Repository map | Sintera organization repository inventory | site maintainer | Contributors locating canonical repositories |
 
-`Route.status = planned` for every row. `Route.requirements`: `/` and `/product/` map to
-FR-005/FR-006; architecture, evaluation, and security pages map to FR-005/FR-006/FR-011;
-all documentation routes map to FR-006/FR-011. Every route also maps to FR-007 and FR-008.
+`Route.status = planned` for every row. T001 adds a technical shell at `/` and draft landing/docs
+collection entries without transitioning the reviewed public routes to `published`. `Route.requirements`:
+`/` and `/product/` map to FR-005/FR-006; architecture, evaluation, and security pages map to
+FR-005/FR-006/FR-011; all documentation routes map to FR-006/FR-011. Every route also maps to
+FR-007 and FR-008.
 
 ## Content Item
 

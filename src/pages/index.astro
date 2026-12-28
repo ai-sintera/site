@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const navigation = [
+  { href: '#overview', label: 'Overview' },
+  { href: '#foundation', label: 'Foundation' },
+];
+---
+
+<BaseLayout navigation={navigation}>
+  <section class="hero shell" id="overview" aria-labelledby="overview-title">
+    <p class="eyebrow">Execute. Verify. Improve.</p>
+    <h1 id="overview-title">
+      Sintera turns agent work into a verified engineering system.
+    </h1>
+    <p class="hero-summary">
+      The public surface for the Sintera product story, architecture,
+      evaluation, security, and contributor documentation.
+    </p>
+    <a class="button" href="#foundation">
+      Review the foundation
+    </a>
+  </section>
+
+  <section
+    class="foundation shell"
+    id="foundation"
+    aria-labelledby="foundation-title"
+  >
+    <p class="eyebrow">T001 / Static foundation</p>
+    <h2 id="foundation-title">A reproducible starting point.</h2>
+    <p class="section-summary">
+      This technical shell establishes the Astro build and shared presentation
+      layer. Reviewed public pages and documentation arrive in their dedicated
+      roadmap tasks.
+    </p>
+    <ul class="feature-grid">
+      <li class="feature-card">
+        <h3>Static by default</h3>
+        <p>
+          Astro generates a provider-neutral <code>dist/</code> artifact with no
+          application server or runtime data store.
+        </p>
+      </li>
+      <li class="feature-card">
+        <h3>Keyboard-first shell</h3>
+        <p>
+          Semantic landmarks, native navigation, a skip link, visible focus, and
+          responsive reading work without client JavaScript.
+        </p>
+      </li>
+      <li class="feature-card">
+        <h3>Private by default</h3>
+        <p>
+          Local fonts and repository-owned brand assets require no analytics,
+          embeds, or third-party font and script requests.
+        </p>
+      </li>
+    </ul>
+  </section>
+</BaseLayout>

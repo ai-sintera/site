@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Sintera</title>
+  <rect width="64" height="64" rx="14" fill="#0B1020"/>
+  <g fill="#F7F4EE">
+    <circle cx="12" cy="12" r="2.5"/>
+    <circle cx="52" cy="13" r="2.5"/>
+    <circle cx="12" cy="51" r="2.5"/>
+    <circle cx="52" cy="51" r="2.5"/>
+  </g>
+  <path d="M45 15c-5-5-13-7-21-4-7 2-11 7-9 12 1 6 8 8 16 9 8 2 14 4 14 9 1 7-6 12-15 12-9 1-16-2-20-8" fill="none" stroke="#F7F4EE" stroke-width="6.5" stroke-linecap="round"/>
+</svg>

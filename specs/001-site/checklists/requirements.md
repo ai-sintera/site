@@ -15,7 +15,8 @@
 
 ## Future feature requirements
 
-- [ ] T001-T002: locked Astro build, formatting, lint, types, links, assets, and CI evidence.
+- [x] T001: locked Astro build, formatting, lint, types, links, assets, and shell evidence.
+- [x] T002: required pull-request CI and candidate-artifact evidence.
 - [ ] T003: preview availability and production credential/permission isolation evidence.
 - [ ] T004: green-main deployment gate, source metadata, and rollback drill.
 - [ ] T010/T020: all routes implemented with source and ownership provenance.

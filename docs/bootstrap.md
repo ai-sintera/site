@@ -8,11 +8,16 @@
 | Agent integration | Claude Code (`claude`), skills enabled | `.specify/integration.json` |
 | Script type | `sh` | `.specify/init-options.json` |
 | Validator dependencies | `PyYAML==6.0.5`, `jsonschema==4.26.0` | `scripts/validate-sdd.sh` |
+| Site runtime | Node 24.24.0, npm 11.21.3, Astro 7.5.3, TypeScript 6.0.3 | `.nvmrc`, `package.json`, `package-lock.json` |
+| Site fonts | Space Grotesk, Inter, IBM Plex Mono through Fontsource 6.0.1 | `package-lock.json` |
+| Brand generator | `fonttools==4.69.1`, `brotli==1.2.1`, Sharp 0.35.6 | `scripts/generate_brand_assets.py`, `package-lock.json` |
 | Shared preset/extension | `sintera-sdd`, external and not installed | `specs/001-site/contracts/sintera-sdd-extension.yaml` |
 
 ## Clean installation
 
-Prerequisites: Git, Python 3.11 or newer, and `uv` on `PATH`.
+Prerequisites for the Spec Kit-only baseline: Git, Python 3.11 or newer, and `uv` on `PATH`.
+The locked Astro/TypeScript prerequisites and complete T001 verification commands are in
+`specs/001-site/quickstart.md`.
 
 ```bash
 uv tool install --force 'specify-cli==1.5.1'

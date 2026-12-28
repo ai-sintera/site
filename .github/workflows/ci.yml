@@ -1,0 +1,211 @@
+name: Pull Request CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-pull-request-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Site quality and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the pinned Node runtime
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install and verify the pinned npm
+        run: |
+          npm install --global npm@11.21.3 --no-audit --no-fund
+          node --version
+          npm --version
+          test "$(node --version)" = "v24.24.0"
+          test "$(npm --version)" = "11.21.3"
+
+      - name: Install locked dependencies
+        id: install
+        run: npm ci
+
+      - name: Check formatting
+        id: format
+        run: npm run format:check
+
+      - name: Lint site and validation sources
+        id: lint
+        run: npm run lint
+
+      - name: Check TypeScript and content contracts
+        id: types
+        run: npm run typecheck
+
+      - name: Run static-output positive and negative fixtures
+        id: unit
+        run: npm test
+
+      - name: Build the production site
+        id: build
+        run: npm run build
+
+      - name: Validate links fragments assets and static output
+        id: static
+        run: npm run check:site
+
+      - name: Install the locked Playwright Chromium
+        id: browser_setup
+        run: npx playwright install --with-deps chromium
+
+      - name: Run desktop and 320-pixel browser checks
+        id: browser
+        run: npm run test:shell
+
+      - name: Upload the tested static site
+        id: upload
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-dist-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+          include-hidden-files: true
+
+      - name: Publish the site quality summary
+        id: summary
+        if: ${{ always() }}
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BUILD_REVISION: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          INSTALL_RESULT: ${{ steps.install.outcome }}
+          FORMAT_RESULT: ${{ steps.format.outcome }}
+          LINT_RESULT: ${{ steps.lint.outcome }}
+          TYPES_RESULT: ${{ steps.types.outcome }}
+          UNIT_RESULT: ${{ steps.unit.outcome }}
+          BUILD_RESULT: ${{ steps.build.outcome }}
+          STATIC_RESULT: ${{ steps.static.outcome }}
+          BROWSER_SETUP_RESULT: ${{ steps.browser_setup.outcome }}
+          BROWSER_RESULT: ${{ steps.browser.outcome }}
+          UPLOAD_RESULT: ${{ steps.upload.outcome }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          set -euo pipefail
+          {
+            printf '## Site quality and build\n\n'
+            printf -- '- Pull request head: %s\n' "$PR_HEAD"
+            printf -- '- Tested build revision: %s\n' "$BUILD_REVISION"
+            printf -- '- Workflow run: %s\n\n' "$RUN_URL"
+            printf '| Gate | Result |\n| --- | --- |\n'
+            printf '| Locked install | %s |\n' "$INSTALL_RESULT"
+            printf '| Formatting | %s |\n' "$FORMAT_RESULT"
+            printf '| Lint | %s |\n' "$LINT_RESULT"
+            printf '| TypeScript/contracts | %s |\n' "$TYPES_RESULT"
+            printf '| Node static-output fixtures | %s |\n' "$UNIT_RESULT"
+            printf '| Production build | %s |\n' "$BUILD_RESULT"
+            printf '| Links/fragments/assets | %s |\n' "$STATIC_RESULT"
+            printf '| Chromium setup | %s |\n' "$BROWSER_SETUP_RESULT"
+            printf '| Desktop/320px browser checks | %s |\n' "$BROWSER_RESULT"
+            printf '| Static artifact upload | %s |\n' "$UPLOAD_RESULT"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$UPLOAD_RESULT" == "success" && -n "$ARTIFACT_URL" ]]; then
+            printf '\n[Download the tested static site](%s)\n' "$ARTIFACT_URL" >> "$GITHUB_STEP_SUMMARY"
+          elif [[ "$UPLOAD_RESULT" == "success" ]]; then
+            printf '%s\n' 'ERROR: artifact upload succeeded without an artifact URL.' >&2
+            exit 1
+          fi
+
+  sdd:
+    name: SDD validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.15'
+          python-version: '3.11.14'
+          require-checksums: 'true'
+          checksum: '0bfe1e1319fcf977189b2cae1e39de6525f9412714a580b5c6d209d03e7dceab'
+          enable-cache: 'true'
+          cache-dependency-glob: scripts/validate-sdd.sh
+
+      - name: Validate SDD artifacts and required brand assets
+        id: validate
+        run: ./scripts/validate-sdd.sh
+
+      - name: Run validator and workflow regression tests
+        id: tests
+        run: |
+          uv run --no-project \
+            --with 'PyYAML==6.0.5' \
+            --with 'jsonschema==4.26.0' \
+            python3 -m unittest discover -s tests -v
+
+      - name: Publish the SDD summary
+        id: summary
+        if: ${{ always() }}
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BUILD_REVISION: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          VALIDATE_RESULT: ${{ steps.validate.outcome }}
+          TEST_RESULT: ${{ steps.tests.outcome }}
+        run: |
+          set -euo pipefail
+          {
+            printf '## SDD validation\n\n'
+            printf -- '- Pull request head: %s\n' "$PR_HEAD"
+            printf -- '- Tested build revision: %s\n' "$BUILD_REVISION"
+            printf -- '- Workflow run: %s\n\n' "$RUN_URL"
+            printf -- '- SDD/brand validation: %s\n' "$VALIDATE_RESULT"
+            printf -- '- Validator/workflow negative tests: %s\n' "$TEST_RESULT"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  required:
+    name: Required PR checks
+    if: always()
+    needs: [site, sdd]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Publish the aggregate result and fail closed
+        env:
+          SITE_RESULT: ${{ needs.site.result }}
+          SDD_RESULT: ${{ needs.sdd.result }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BUILD_REVISION: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          {
+            printf '## Required PR checks\n\n'
+            printf -- '- Pull request head: %s\n' "$PR_HEAD"
+            printf -- '- Tested build revision: %s\n' "$BUILD_REVISION"
+            printf -- '- Workflow run: %s\n' "$RUN_URL"
+            printf -- '- Site quality and build: %s\n' "$SITE_RESULT"
+            printf -- '- SDD validation: %s\n' "$SDD_RESULT"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$SITE_RESULT" != "success" || "$SDD_RESULT" != "success" ]]; then
+            printf '%s\n' 'At least one required job did not succeed.' | tee -a "$GITHUB_STEP_SUMMARY" >&2
+            exit 1
+          fi
+          printf '%s\n' 'All required pull request checks succeeded.' | tee -a "$GITHUB_STEP_SUMMARY"

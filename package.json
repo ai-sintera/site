@@ -1,0 +1,52 @@
+{
+  "name": "sintera-site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": ">=22.23.4",
+    "npm": ">=9.6.5"
+  },
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
+    "format": "prettier --write src scripts tests astro.config.mjs eslint.config.js playwright.config.ts package.json tsconfig.json .github/workflows",
+    "format:check": "prettier --check src scripts tests astro.config.mjs eslint.config.js playwright.config.ts package.json tsconfig.json .github/workflows",
+    "lint": "eslint src scripts tests astro.config.mjs eslint.config.js playwright.config.ts",
+    "typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro check",
+    "check:site": "node scripts/check-static-site.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:shell": "playwright test",
+    "assets:build": "uv run --no-project scripts/generate_brand_assets.py && node scripts/export-social-card.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.1",
+    "@fontsource-variable/space-grotesk": "6.0.1",
+    "@fontsource/ibm-plex-mono": "6.0.1",
+    "astro": "7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "node-html-parser": "9.0.23",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "eslint-plugin-jsx-a11y-x": "0.2.1",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "sharp": "0.35.6",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  },
+  "overrides": {
+    "svgo@4.1.0": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
+  }
+}

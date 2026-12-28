@@ -58,6 +58,13 @@ class ValidateSddTests(unittest.TestCase):
         errors = validate_sdd.validate(self.root)
         self.assertTrue(any("'deployment' is a required property" in error for error in errors), errors)
 
+    def test_unknown_requirement_id_fails(self) -> None:
+        manifest = self.read_yaml("specs/001-site/architecture.yaml")
+        manifest["requirements"].append("FR-013")
+        self.write_yaml("specs/001-site/architecture.yaml", manifest)
+        errors = validate_sdd.validate(self.root)
+        self.assertTrue(any("'FR-013' does not match" in error for error in errors), errors)
+
     def test_missing_required_module_fails(self) -> None:
         manifest = self.read_yaml("specs/001-site/architecture.yaml")
         manifest["modules"] = [item for item in manifest["modules"] if item["path"] != "dist/"]

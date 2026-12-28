@@ -1,8 +1,8 @@
 # Feature Specification: Sintera Public Site MVP
 
-**Feature Branch**: `chore/t000-spec-driven-workflow`
+**Feature Branch**: `ci/t002-pull-request`
 **Created**: 2026-12-27
-**Status**: T000 implemented; site implementation proposed
+**Status**: T000, T001, and T002 implemented; reviewed public pages and documentation proposed
 **Input**: T000 and the site MVP scope in the original `specs/001-site/tasks.md`
 
 ## Problem
@@ -28,9 +28,13 @@ before site implementation begins.
   advertising, or user-generated content.
 - T000 does not install or claim a released `sintera-sdd` preset or extension; it defines the
   external dependency and installation contract.
+- T001 provides only a branded technical shell at `/`; it does not publish the reviewed landing,
+  product, architecture, evaluation, security, or documentation content owned by T010/T020.
+  Production canonical origins remain deferred to T030, while local OG image defaults ship in T001.
 - The MVP does not enable analytics before a privacy policy is published.
 - Production hosting selection and credentials are deferred to T004; preview hosting selection
-  is deferred to T003.
+  is deferred to T003. T002 produces and validates a workflow artifact but does not deploy it or
+  grant preview/production credentials.
 
 ## User Scenarios & Testing
 
@@ -113,6 +117,28 @@ production credential in preview; inspect source metadata and execute the rollba
 3. **Given** a successful production deployment, **When** rollback is invoked, **Then** the
    previous successful immutable artifact is restored and its source SHA is identifiable.
 
+### User Story 5 - Verify a proposed site change (Priority: P0)
+
+A reviewer sees one required quality result for a pull request, can identify the failed gate from its
+summary, and can download the static output produced from the exact tested revision when all checks
+succeed.
+
+**Why this priority**: Locked, fail-closed pull request verification is the dependency for isolated
+previews and protected deployment.
+
+**Independent Test**: Run the workflow regression suite and a real pull request; inspect every job,
+the revision-labelled artifact, the failure summary, and the repository merge rule.
+
+**Acceptance Scenarios**:
+
+1. **Given** a pull request, **When** any required site or SDD job fails, is cancelled, or is skipped,
+   **Then** the aggregate required check is unsuccessful and the merge rule does not accept the result.
+2. **Given** successful checks, **When** the production build finishes, **Then** the workflow uploads
+   the complete static output with the tested source revision and a retrievable artifact URL.
+3. **Given** an intentionally broken static-output or SDD fixture in an isolated test pull request,
+   **When** CI evaluates it, **Then** the affected job and aggregate required check fail, the merge
+   rule blocks the result, and the fixture is never merged.
+
 ### Edge Cases
 
 - A missing required file, unreadable YAML/JSON, unknown schema version, duplicate FR ID, or
@@ -126,6 +152,9 @@ production credential in preview; inspect source metadata and execute the rollba
   acceptance; they do not turn a pending check into a pass.
 - Reduced-motion preferences, no-JavaScript navigation, empty documentation collections, and
   broken internal links must not make core content unreachable.
+- A failed, cancelled, missing, or skipped required CI job MUST leave `Required PR checks`
+  unsuccessful. An artifact MUST NOT be uploaded from a partially successful build or reused from a
+  different tested revision.
 
 ## Requirements
 
@@ -158,6 +187,10 @@ production credential in preview; inspect source metadata and execute the rollba
   source commit as deployment metadata, and document restoration of the previous deployment.
 - **FR-011**: The site MUST publish architecture, roadmap, SDD, local quickstart, SkillOpt,
   contribution, security, and repository-map documentation with canonical source ownership.
+- **FR-012**: Every pull request MUST pass locked dependency installation, formatting, lint,
+  TypeScript, unit/static-output, browser-shell, production-build, required-asset, and SDD validation
+  before merge. The workflow MUST publish a useful result summary and upload successful static output
+  tied to the exact tested revision; any non-success required job MUST fail the aggregate merge gate.
 
 ### Content and Ownership Requirements
 
@@ -171,15 +204,18 @@ Every route must link or map to its canonical source. No individual is assumed f
 
 FR-006 applies to all routes introduced by T010 and T020. Each route requires automated checks
 where supported and manual keyboard, focus, heading, alternative-text, contrast, reduced-motion,
-and mobile review. T000 verifies that these gates are present in governance and templates; it
-does not claim that unbuilt pages pass them.
+and mobile review. T001 verifies the technical shell with Playwright keyboard, reduced-motion,
+desktop/320-pixel checks, screenshot review, and color-pair measurements; this is not a production
+route accessibility claim. T000 verifies only governance and template gates.
 
 ### Privacy and Security Requirements
 
 No analytics is part of T000. T030 must keep analytics disabled until its policy gate passes.
 T003 and T004 must use separate permissions and credentials. Deployment configuration and logs
 must not contain secret values. External requests introduced by fonts, embeds, or analytics
-require an inventory and privacy review.
+require an inventory and privacy review. T002 uses no deployment or provider credentials and does
+not persist checkout credentials; automation receives only the content read access needed to build
+and validate the pull request.
 
 ### Asset Requirements
 
@@ -226,6 +262,10 @@ accessibility, viewport, preview-isolation, deployment, and rollback evidence.
 - **SC-006**: After T004, a failed or non-`main` build cannot deploy, and a rollback drill
   restores the preceding successful artifact with matching source metadata.
 - **SC-007**: After T020, 100% of routes in the content inventory have a source and owning role.
+- **SC-008**: A real pull request runs 100% of required site and SDD gates; all 16 simulated
+  success/failure/cancelled/skipped dependency combinations produce the required aggregate outcome,
+  an isolated broken-fixture PR is merge-blocked, and each successful run has one downloadable
+  static-site artifact tied to its tested revision.
 
 ## Assumptions
 

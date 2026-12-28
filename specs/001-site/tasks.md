@@ -2,7 +2,7 @@
 
 **Feature:** `001-site`
 **Source of process:** Sintera Spec-Driven workflow and this repository's Spec Kit 1.5.1 setup
-**Status:** T000 complete; remaining tasks proposed
+**Status:** T000, T001, and T002 complete; remaining tasks proposed
 **Requirements:** [`spec.md`](spec.md) | **Design:** [`plan.md`](plan.md)
 
 Task IDs T000-T030 are stable roadmap identifiers, not sequential Spec Kit task numbers.
@@ -50,12 +50,12 @@ verification. Only checked items have been executed.
 
 ### T001 — Scaffold the Astro site
 
-- [ ] Add Astro and TypeScript configuration with exact dependency lockfile.
-- [ ] Add base layout, semantic navigation, skip link, responsive shell, and content collections
+- [x] Add Astro and TypeScript configuration with exact dependency lockfile.
+- [x] Add base layout, semantic navigation, skip link, responsive shell, and content collections
   implementing `contracts/site-content.schema.json`.
-- [ ] Use canonical Sintera assets from `public/brand/`; update the required inventory for additions.
-- [ ] Add favicon, Open Graph defaults, and reviewed font loading without unapproved tracking.
-- [ ] Add build, internal-link, and asset smoke checks for the static output.
+- [x] Use canonical Sintera assets from `public/brand/`; update the required inventory for additions.
+- [x] Add favicon, Open Graph defaults, and reviewed font loading without unapproved tracking.
+- [x] Add build, internal-link, and asset smoke checks for the static output.
 
 - **FR/SC:** FR-005, FR-006, FR-007, FR-008 / SC-004, SC-007
 - **Inputs:** T000 manifest, content contract, brand guide
@@ -63,29 +63,48 @@ verification. Only checked items have been executed.
   `scripts/`, `tests/`
 - **Depends on:** T000
 - **Owner:** Site implementer; accessibility review by site maintainer
-- **Verification:** Clean locked `npm ci`; `npm run build`; internal link/asset checks; manual
-  shell keyboard and 320-pixel smoke review
-- **Acceptance:** `npm run build` produces a static `dist/` with no broken assets. No production
-  accessibility claim is made until T010/T030 route checks finish.
+- **Verification:** Clean locked `npm ci`; formatting, ESLint, and `astro check`; `npm run build`;
+  Node unit and static-output link/fragment/asset checks; Playwright keyboard, external-request,
+  reduced-motion, desktop, and 320-pixel shell smoke review
+- **Acceptance:** `npm run build` produces a static `dist/` with no broken internal links or assets.
+  The shell has no third-party font/script/analytics request. No production route accessibility
+  claim is made until T010/T020/T030 route checks finish. **Result:** Passed locally through clean
+  `npm ci`, build, static-output, SDD, dependency, and desktop/320-pixel browser checks; see
+  `evidence.md`. External [PR #12](https://github.com/ai-sintera/site/pull/12) CI is tracked
+  separately and remains a T002 implementation gate.
 
 ### T002 — Add pull request CI
 
-- [ ] Create `.github/workflows/ci.yml` with least-privilege permissions.
-- [ ] Install dependencies from the locked package file.
-- [ ] Run formatting, lint, TypeScript, production build, internal links, and required assets.
-- [ ] Run `./scripts/validate-sdd.sh` and validator tests with the pinned bootstrap.
-- [ ] Upload the generated static site as a workflow artifact tied to the candidate SHA.
-- [ ] Require the workflow for pull-request merge using repository branch protection.
+- [x] Create `.github/workflows/ci.yml` with least-privilege permissions and immutable Action pins.
+- [x] Install Node 24.24.0, npm 11.21.3, and dependencies from `package-lock.json` with `npm ci`.
+- [x] Run formatting, lint, TypeScript, Node/static-output negative fixtures, production build,
+      internal links, required assets, and Playwright desktop/320-pixel shell checks.
+- [x] Run `./scripts/validate-sdd.sh` and all Python validator/workflow tests with pinned uv/Python.
+- [x] Publish per-job failure summaries and upload `dist/` only after success as
+      `site-dist-<tested-build-SHA>` with a seven-day retention and artifact URL.
+- [x] Exercise all 16 aggregate dependency-result combinations and require `Required PR checks` in
+      the active `main` ruleset with strict up-to-date checking.
+- [x] Record the actual PR run, artifact provenance, merge-rule readback, and unexecuted deployment
+      gates in `evidence.md`.
 
-- **FR/SC:** FR-004, FR-006, FR-008, FR-009, FR-010 / SC-001, SC-002, SC-004
-- **Inputs:** T001 locked build and validation commands
-- **Paths:** `.github/workflows/ci.yml`, repository branch protection, `evidence.md`
+- **FR/SC:** FR-004, FR-006, FR-008, FR-012 / SC-001, SC-002, SC-004, SC-008
+- **Inputs:** T001 locked build and validation commands; issue #5 acceptance criteria
+- **Paths:** `.github/workflows/ci.yml`, `tests/test_ci_workflow.py`, `docs/ci.md`, `README.md`,
+  `package.json` (workflow formatting coverage), repository branch protection, and T002 updates under
+  `specs/001-site/`
 - **Depends on:** T001
 - **Owner:** Release maintainer
-- **Verification:** Open a test PR; confirm every required job runs, fails on an intentionally
-  broken fixture, and uploads an artifact only for the tested revision
+- **Verification:** Missing-workflow test-first failure; actionlint and static workflow tests; all
+  aggregate-result combinations; complete local and clean-export gates; a real PR with all three
+  checks (site, SDD, aggregate) successful plus a verified artifact; and an isolated intentionally
+  broken-fixture test PR proving the failed job, failed aggregate, and merge block before being closed
+  unmerged. Finish with artifact/ruleset API inspection.
 - **Acceptance:** A pull request cannot merge when lint, types, build, links, required assets,
-  or SDD validation fail. Branch-protection result must be linked in evidence.
+  browser-shell checks, or SDD validation fail. The final PR head has green required checks and a
+  downloadable artifact tied to its tested build SHA. Branch-protection evidence is linked in
+  `evidence.md`. No preview or production deployment is part of T002. **Result:** Passed locally and in
+  [PR #13](https://github.com/ai-sintera/site/pull/13); negative draft
+  [PR #14](https://github.com/ai-sintera/site/pull/14) proved the merge block and was closed unmerged.
 
 ## Phase 3: Safe Delivery — User Story 4 (P4)
 

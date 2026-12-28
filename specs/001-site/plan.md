@@ -1,22 +1,32 @@
 # Implementation Plan: Sintera Public Site MVP
 
-**Branch**: `chore/t000-spec-driven-workflow` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
+**Branch**: `ci/t002-pull-request` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
 ## Summary
 
-T000 establishes the reviewable baseline: pinned Spec Kit 1.5.1 with Claude integration, concrete
+T000 established the reviewable baseline: pinned Spec Kit 1.5.1 with Claude integration, concrete
 site governance, project-local template overrides, an explicit external `sintera-sdd` boundary,
 complete feature artifacts, and a schema-driven validator for required artifacts and brand assets.
-Later tasks implement a static Astro/TypeScript site, documentation, pull-request checks, isolated
-previews, protected production deployment, and release quality without changing the agreed scope.
+T001 adds the locked static Astro/TypeScript foundation, shared responsive layout, draft content
+collections, canonical favicon/wordmark/Open Graph assets, self-hosted fonts, and executable
+build/static-output/browser checks. T002 adds fail-closed pull request quality jobs, revision-labelled
+static artifacts, actionable summaries, and branch-rule enforcement. Later tasks add reviewed public
+content, documentation, previews, protected deployment, and final release quality without changing
+the agreed scope.
 
 ## Technical Context
 
 - **Workflow**: Spec Kit 1.5.1; Claude skills integration; `sh` project scripts.
 - **Validation**: Python 3.11+; `uv run --no-project` with exact `PyYAML==6.0.5` and
   `jsonschema==4.26.0`; standard-library `unittest`.
-- **Site (T001 onward)**: Astro with static output, TypeScript, npm lockfile; exact versions are
-  selected and locked in T001 rather than assumed by T000.
+- **Site (T001 onward)**: Astro 7.5.3 with static output, TypeScript 6.0.3, npm 11.21.3 lockfile,
+  and Node 24.24.0 as the documented runtime. Astro requires Node 22.23.4 or newer; TypeScript 7
+  is excluded by the current `@astrojs/check` peer range.
+- **Shell quality (T001)**: Prettier 3.10.3, ESLint 10.17.0, `@astrojs/check` 0.9.12,
+  Node HTML Parser 9.0.23 static-output checks, and Playwright 1.66.1 desktop/320-pixel shell checks.
+- **Pull request automation (T002)**: GitHub-hosted Ubuntu 24.04; commit-pinned checkout 7.0.1,
+  setup-node 7.2.0, upload-artifact 7.0.2, and setup-uv 10.4.2. Node 24.24.0, npm 11.21.3, uv 0.13.15
+  with an explicit archive SHA-256, and Python 3.11.14 are selected explicitly.
 - **Storage**: Git-versioned Markdown, YAML, JSON, SVG, and PNG; no runtime database.
 - **Target**: Static HTTPS hosting; preview and production providers selected in T003/T004.
 - **Scope**: T000 delivers no visitor-facing pages and makes no build, accessibility-test,
@@ -26,14 +36,14 @@ previews, protected production deployment, and release quality without changing 
 
 | Principle | Pre-design | Post-design | Evidence |
 |---|---|---|---|
-| Accurate, owned content | PASS | PASS | `spec.md`, `data-model.md`, and route entries in `architecture.yaml` assign sources and roles |
-| Accessible by default | PASS for design | PASS for design | Constitution, overrides, spec, and accessibility checklist define gates; pages remain unbuilt |
-| Privacy before measurement | PASS | PASS | No analytics or embeds; preview credential and third-party-request rules are explicit |
-| Reproducible, gated releases | PASS for design | PASS for design | Exact bootstrap/validator versions; deployment contract requires green immutable revisions |
-| Canonical, traceable assets | PASS | PASS | Required tracked SVG/PNG baseline and source/dimension rules are validated |
+| Accurate, owned content | PASS | PASS for T001 | Draft collections retain source/role/revision metadata; T010/T020 routes remain planned |
+| Accessible by default | PASS for design | PASS for T001 shell | Landmarks, a11y lint, keyboard/reduced-motion/browser checks, screenshots, and contrast measurements |
+| Privacy before measurement | PASS | PASS for T001 | No analytics, embeds, remote assets, or Astro telemetry in npm entry points |
+| Reproducible, gated releases | PASS for design | PASS for T002 | Exact runtime/Action pins, locked installs, fail-closed required check, and same-run revision-labelled artifacts |
+| Canonical, traceable assets | PASS | PASS for T001 | 19 required SVG/PNG assets, documented ownership/alt text, and canonical `png/social-card.png` provenance |
 
-No violation or complexity exception is required. Visitor-facing and deployment gates are
-not marked as executed until their implementation tasks.
+No violation or complexity exception is required. Deployment and reviewed public-route gates are
+not marked as executed until their implementation tasks; T001 records only its actual shell gates.
 
 ## Project Structure
 
@@ -45,10 +55,13 @@ not marked as executed until their implementation tasks.
   validation.yml
 .claude/skills/                    # Generated Claude Spec Kit skills
 docs/bootstrap.md
+docs/ci.md                         # T002 local/remote verification and rollback
+.github/workflows/ci.yml           # T002 site, SDD, and aggregate required checks
 scripts/validate-sdd.sh
 scripts/validate_sdd.py
 tests/test_validate_sdd.py
-src/                               # Planned in T001
+tests/test_ci_workflow.py           # T002 workflow and aggregate-result regressions
+src/                               # Existing static Astro source (T001)
 public/brand/                      # Existing canonical assets
 deploy/                            # Planned in T003/T004
 dist/                              # Generated by T001 build; ignored
@@ -64,6 +77,8 @@ specs/001-site/
   contracts/
   checklists/
   decisions/
+    ADR-001.md
+    ADR-002.md                        # T002 additive FR-012 schema/traceability decision
 ```
 
 The machine-readable source of these boundaries is `architecture.yaml`, validated by
@@ -85,8 +100,9 @@ the content collections using `contracts/site-content.schema.json` as the frontm
 
 The base layout in T001 supplies landmarks, skip navigation, focus behavior, responsive shell,
 and font loading. T010/T020 apply semantic headings, useful alternative text, and reduced-motion
-behavior to each route. T002 adds automatable checks; T030 completes manual keyboard, contrast,
-and mobile review. No accessibility result is inferred from static markup alone.
+behavior to each reviewed route. T001 executes shell browser checks; T002 moves applicable checks
+into pull-request CI; T030 completes final manual keyboard, contrast, and mobile review. No full-site
+accessibility result is inferred from the shell alone.
 
 The baseline introduces no analytics, forms, embeds, or remote scripts. Any later third-party
 request must be inventoried and reviewed. T030 keeps analytics disabled until a privacy policy
@@ -96,9 +112,11 @@ those privileges to the protected production environment.
 ## Asset and Deployment Design
 
 `.specify/validation.yml` and `architecture.yaml` enumerate the same required baseline. The
-validator checks required file presence, SVG XML parsing, PNG signatures, and 1024-square avatar
-dimensions. T001 expands the inventory for favicon, Open Graph, wordmark, and font assets it adds.
-SVG remains editable source; PNG is derived output tracked for GitHub avatar use.
+validator checks required file presence, SVG XML parsing, PNG signatures, and 1024-square PNG
+dimensions. T001 adds favicon, outlined dark/light wordmarks, and social-card SVG/PNG files to
+that inventory. SVG remains editable source; social PNG is reproducibly derived from its SVG.
+Space Grotesk, Inter, and IBM Plex Mono are locked, self-hosted Fontsource dependencies rather
+than runtime third-party requests.
 
 Deployment consumes `dist/` and follows `contracts/static-deployment.yaml`. T002 runs required
 checks; T003 adds per-PR previews without production privileges; T004 protects `main`, records
@@ -112,19 +130,24 @@ Provider selection requires later ADRs and cannot be inferred from this provider
 - `sintera-sdd-extension.yaml` defines installation, integrity, trust, compatibility, and rollback
   for the shared package; its current `external` state must match an empty installed registry.
 - `static-deployment.yaml` defines the static artifact and release safety boundary.
+- `architecture.schema.json` additively accepts FR-012 for T002; ADR-002 records why this is
+  backward-compatible, requires no migration, and does not weaken unknown-requirement rejection.
 
 No migration is needed for T000 because there is no deployed data or existing public contract.
-Later contract changes require an ADR and repeated affected tests.
+T001 likewise introduces no runtime data migration and does not change the JSON Schema contracts;
+the social PNG uses the existing canonical `public/brand/png/` pattern. Later contract changes
+require an ADR and repeated affected tests.
 
 ## Implementation Order
 
-1. **T000 (this change)**: pin and initialize Spec Kit; establish constitution and overrides;
+1. **T000 (completed)**: pin and initialize Spec Kit; establish constitution and overrides;
    author complete artifacts, contracts, ADR, and content inventory; add and test validation;
    document clean bootstrap; record executed evidence.
-2. **T001**: scaffold Astro and TypeScript, base layout, content collections, brand/favicon/OG/font
-   support, and produce `dist/`.
-3. **T002**: add locked pull-request CI for formatting, lint, types, build, links, assets, SDD,
-   and artifact upload.
+2. **T001 (completed)**: scaffold Astro and TypeScript, base layout, content collections,
+   brand/favicon/OG/font support, and produce `dist/`.
+3. **T002 (this change)**: add locked pull-request CI for formatting, lint, types, unit/static-output
+   and browser-shell tests, build, links, assets, SDD, summaries, and artifact upload. The site and SDD
+   jobs feed one fail-closed `Required PR checks` context required on `main`.
 4. **T003**: add isolated PR preview deployment and URL reporting.
 5. **T004**: add protected green-main production deployment, metadata, and tested rollback.
 6. **T010/T020**: publish core pages and documentation with ownership and source provenance.
@@ -143,25 +166,55 @@ Although original numeric IDs do not express chronological order exactly, depend
   their project-local sources; verify `.specify/init-options.json` and `integration.json`.
 - **Review**: diff all generated and hand-authored files, inspect for placeholders/secrets, and
   map T000 checkboxes and FR/SC IDs to evidence.
-- **Later tasks**: execute build/lint/type/link/accessibility/mobile/preview/deploy/rollback gates
-  only when their components exist. Record pending checks as not run.
+- **T001 locked install**: run `npm ci`; require a clean peer resolution and zero unreviewed audit
+  findings before build acceptance.
+- **T001 static checks**: run Prettier, ESLint with Astro accessibility rules, `astro check`, 10
+  Node validator tests, `astro build`, and static-output route/fragment/asset validation.
+- **T001 shell checks**: run eight Playwright checks across desktop and 320-pixel projects; inspect
+  screenshots and calculate shell text/focus contrast. Do not inherit full-route SC-004 from them.
+- **T001 asset/schema checks**: regenerate five assets and compare hashes; reject published content
+  without a 40-character source revision; validate all 19 required brand assets and 9 SDD tests.
+- **T002 workflow tests before implementation**: observe a missing-workflow test failure; then parse
+  YAML with actionlint and PyYAML, verify full Action commit pins and least privilege, and execute all
+  16 site/SDD aggregate-result combinations. Existing Node and Python suites intentionally reject
+  broken routes, assets, fragments, artifacts, manifests, and extension state in CI.
+- **T002 real pull request**: require successful site, browser, SDD, aggregate, and artifact steps for
+  the PR head; inspect the artifact name/URL and run summary, and read back the active `main` ruleset.
+  If the implementation run does not itself observe a failure, use a separate, clearly marked
+  negative-fixture PR to prove the failed job, failed aggregate, and merge block; close it unmerged.
+  No preview or production deployment is executed.
+- **Later tasks**: execute CI/preview/deploy/rollback gates only when their components exist.
+  Record pending checks as not run.
 
 `evidence.md` records exact commands and observed results for the candidate revision. External
 CI results are added with links after the pull request is created.
 
 ## Rollout, Rollback, and Risks
 
-T000 is documentation and local tooling only; rollout is merging the reviewed branch. Rollback
-is reverting its single commit before downstream tasks depend on it. The validator has no write
-operation and the shared extension has no enabled hook.
+T000 delivered documentation and local tooling only. T001 adds reproducible static source and local
+quality gates but no deployment. T002 adds CI configuration and documentation only; it does not deploy
+or modify runtime content. The branch starts from the merged T001 integration commit `c3a21c4`, because
+PR #12 targeted `chore/t000-spec-driven-workflow`; the T002 pull request targets `main` so the default
+branch receives the required T001 base and this CI change together.
+
+After the first workflow run creates `Required PR checks`, activate that context in the existing `main`
+ruleset with strict up-to-date checking while preserving existing deletion, non-fast-forward, and bypass
+rules. Rollback requires a reviewed revert of the workflow/documentation together with removal or
+replacement of that required context; removing only one side either leaves an unsatisfiable merge gate
+or silently weakens FR-012. Static artifacts expire after seven days and are never deployment evidence
+by themselves. Generated `dist/` remains ignored and uncommitted. The shared extension remains disabled
+and deployment providers remain untouched.
 
 | Risk | Mitigation |
 |---|---|
 | `uv` downloads validator packages on an uncached machine | Versions are exact; dependency setup failure is explicit and blocks acceptance |
-| Current brand guide names assets not yet tracked | Baseline reflects tracked approved assets; T001 owns additions and inventory updates |
+| Generated brand assets drift from their sources | Pinned generator and font dependencies, deterministic hash comparison, required inventory, and visual smoke checks |
 | Upstream documents are proposed rather than shipped | Route status remains planned and source/provenance rules prohibit overclaiming |
 | Deployment provider remains unselected | Provider-neutral safety contract is complete; T003/T004 remain blocked for acceptance until ADRs |
 | Shared extension may introduce executable hooks | It remains external/uninstalled until source, version, integrity, compatibility, and trust review |
+| Required context and workflow drift apart | Regression tests fix the aggregate name and dependencies; live ruleset readback is mandatory evidence |
+| Artifact is mistaken for a deployed or differently tested revision | Upload only after all site steps succeed, name it with `github.sha`, record PR head/build revision, and keep T003/T004 undeployed |
+| Hosted browser dependencies differ from the local minimal host | Install the locked Playwright Chromium with standard Ubuntu dependencies in CI; retain local and remote evidence separately |
 
 ## Complexity Tracking
 

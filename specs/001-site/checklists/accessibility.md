@@ -9,6 +9,15 @@
 - [x] Automated checks must be supplemented by manual keyboard and content review.
 - [x] Templates and the constitution carry these requirements into future features.
 
+## T001 shell implementation gates
+
+- [x] Semantic header/nav/main/footer landmarks, one `h1`, skip navigation, and image alternatives.
+- [x] Keyboard Tab/Enter, visible focus, no-JavaScript navigation, and reduced-motion checks pass.
+- [x] Desktop and 320-pixel browser checks pass without horizontal overflow; screenshots reviewed.
+- [x] Reviewed text and focus color pairs meet their WCAG AA thresholds; local fonts use `swap`.
+
+These results cover only the technical T001 shell, not the reviewed T010/T020 routes or T030 release.
+
 ## Implementation gates (not run in T000)
 
 - [ ] T010/T020: run route-level automated accessibility checks.
